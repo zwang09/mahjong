@@ -1,0 +1,1928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b6e5d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Mahjong Connect — Tile Match &amp; Bonus Rewards</title>
+<!-- No webfonts or network assets: the game runs fully offline once loaded. -->
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;overscroll-behavior:none}
+  body{
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#0b6e5d;
+    background-image:radial-gradient(circle at 50% -10%,#14957c 0%,#0b6e5d 55%,#085647 100%);
+    color:#fff;min-height:100dvh;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;border:none;min-height:2.75rem}
+  .wrap{max-width:480px;margin:0 auto;
+    padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px))
+            22px calc(12px + env(safe-area-inset-left,0px))}
+
+  /* ---------- header / HUD ---------- */
+  .topbar{display:flex;align-items:center;gap:8px}
+  .logo{font-size:1.08rem;font-weight:800;letter-spacing:.01em;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
+  .logo .accent{color:#ffd23f}
+  .logo small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.22em;color:#bfe9dd;margin-top:3px}
+  .spacer{flex:1}
+  .pill{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.22);
+    border-radius:999px;padding:4px 11px 4px 7px;font-weight:800;font-size:.95rem;min-height:36px}
+  .coin-ic{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffe98a,#ffc21c 60%,#e59a00);
+    color:#8a5a00;display:grid;place-items:center;font-size:.72rem;font-weight:900;box-shadow:inset 0 0 0 2px rgba(138,90,0,.35)}
+  .star-ic{color:#ffd23f;font-size:1.05rem;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .icon-btn{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.22);
+    color:#fff;font-size:.95rem;display:grid;place-items:center;padding:0}
+
+  /* ---------- level row / selector ---------- */
+  .level-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .level-now{font-size:1.05rem;font-weight:800;letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .level-now .lvl-stars{color:#ffd23f;font-size:.95rem;letter-spacing:.12em;margin-left:4px}
+  .level-now .lvl-stars .dim{color:rgba(255,255,255,.32)}
+  .levels-btn{margin-left:auto;background:linear-gradient(180deg,#ffe066,#ffb703);color:#5b3400;font-weight:800;
+    font-size:.95rem;border-radius:999px;padding:0 18px;min-height:40px;
+    box-shadow:0 4px 0 #b97e00,0 6px 14px rgba(0,0,0,.25)}
+  .levels-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97e00}
+  #continueOverlay{z-index:54}
+  #shopOverlay{z-index:57}
+  #levelsOverlay{z-index:58}
+  .levels-modal{background:linear-gradient(180deg,#0e5c4b,#073f33);border:3px solid #ffd23f;color:#fff;
+    box-shadow:0 0 0 4px #073f33,0 24px 50px rgba(0,0,0,.5);max-height:92dvh;display:flex;flex-direction:column}
+  .levels-title{font-size:1.55rem;font-weight:800;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1.1}
+  .levels-sub{font-size:.84rem;color:#cdeee4;font-weight:600;margin-top:3px}
+  .level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;
+    overflow-y:auto;padding:2px;scrollbar-width:thin}
+  .level-cell{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);border-radius:14px;
+    color:#fff;padding:7px 2px 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:1px;
+    font-weight:800;line-height:1.15}
+  .level-cell .lv-num{font-size:1.15rem}
+  .level-cell .lv-stars{font-size:.62rem;color:#ffd23f;letter-spacing:.14em}
+  .level-cell .lv-stars .dim{color:rgba(255,255,255,.3)}
+  .level-cell:active{transform:translateY(2px)}
+  .level-cell.current{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5b3400;border-color:#fff3c4;
+    box-shadow:0 0 0 2px rgba(255,210,63,.55)}
+  .level-cell.current .lv-stars{color:#b97e00}
+  .level-cell.current .lv-stars .dim{color:rgba(91,52,0,.3)}
+  .level-cell.locked{opacity:.45;background:rgba(0,0,0,.25)}
+  .level-cell.locked .lv-num{font-size:1rem}
+  .levels-note{margin-top:12px;font-size:.72rem;color:#9fd8c6;font-weight:600;line-height:1.5}
+  .win-unlock{margin:8px 0 0;font-size:.92rem;font-weight:800;color:#b97e00;min-height:1.2rem}
+  .continue-hearts{font-size:1.7rem;letter-spacing:.18em;color:#ff4757;margin-top:8px;line-height:1}
+  .continue-hearts .heart-empty{color:#d8e2de}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+  .stat{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.16);border-radius:14px;
+    padding:5px 4px 6px;text-align:center}
+  .stat .k{font-size:.58rem;font-weight:800;letter-spacing:.16em;color:#bfe9dd}
+  .stat .v{font-size:1.12rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat .v.combo-hot{color:#ffd23f}
+  .stat .v.time-low{color:#ff7b7b;animation:timePulse .5s ease-in-out infinite alternate}
+  @keyframes timePulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+
+  /* ---------- lives ---------- */
+  .lives-row{display:flex;align-items:center;gap:8px;margin-top:9px;background:rgba(0,0,0,.28);
+    border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 6px 5px 13px;min-height:42px}
+  .lives-label{font-size:.66rem;font-weight:800;letter-spacing:.16em;color:#ffb3b3}
+  .hearts{font-size:1.18rem;letter-spacing:.14em;line-height:1;color:#ff4757;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .hearts .heart-empty{color:rgba(255,255,255,.28);text-shadow:none}
+  .regen-text{font-size:.74rem;font-weight:700;color:#cdeee4;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .life-plus-btn{margin-left:auto;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;
+    background:linear-gradient(180deg,#ff6b81,#e03131);color:#fff;font-size:1.25rem;font-weight:800;line-height:1;
+    box-shadow:0 3px 0 #8f1616;display:grid;place-items:center}
+  .life-plus-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8f1616}
+  .life-plus-btn.urgent{animation:slotWiggle .55s ease-in-out infinite}
+
+  /* ---------- energy / bonus meter ---------- */
+  .energy-row{display:flex;align-items:center;gap:9px;margin-top:10px}
+  .energy-label{font-size:.66rem;font-weight:800;letter-spacing:.14em;color:#ffe9a8;white-space:nowrap}
+  .energy-track{flex:1;height:16px;border-radius:999px;background:rgba(0,0,0,.35);
+    border:1.5px solid rgba(255,255,255,.25);overflow:hidden;position:relative}
+  .energy-fill{height:100%;width:0%;border-radius:999px;
+    background:repeating-linear-gradient(45deg,#ffd23f 0 12px,#ffb703 12px 24px);
+    transition:width .45s cubic-bezier(.2,.9,.3,1.2)}
+  .energy-fill.full{animation:energyPulse .7s ease-in-out infinite alternate}
+  @keyframes energyPulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+  .slot-btn{background:linear-gradient(180deg,#ff5d5d,#d92b2b);color:#fff;font-weight:800;font-size:.92rem;
+    border-radius:999px;padding:0 16px;box-shadow:0 4px 0 #8f1616,0 6px 14px rgba(0,0,0,.3);letter-spacing:.03em}
+  .slot-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1616}
+  .slot-btn.ready{animation:slotWiggle .55s ease-in-out infinite}
+  @keyframes slotWiggle{0%,100%{transform:rotate(-2deg) scale(1.04)}50%{transform:rotate(2deg) scale(1.1)}}
+
+  /* ---------- board ---------- */
+  .board-frame{margin-top:12px;background:#07493c;border-radius:20px;padding:10px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),inset 0 10px 24px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.25)}
+  .board{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;touch-action:manipulation}
+  .board svg.wire{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5}
+  .tile{
+    position:relative;aspect-ratio:0.82;border-radius:10px;padding:0;
+    background:linear-gradient(180deg,#ffffff 0%,#fdf6e3 78%,#f0e2bd 100%);
+    box-shadow:0 4px 0 #c9b586,0 6px 10px rgba(0,0,0,.28),inset 0 0 0 1.5px #e7dcc0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    transition:transform .12s ease,box-shadow .12s ease,opacity .25s ease;
+    user-select:none;touch-action:manipulation;
+  }
+  .tile .glyph{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-weight:900;font-size:clamp(1.35rem,7.2vw,1.9rem);line-height:1.05}
+  .tile .sub{font-size:.5rem;font-weight:800;letter-spacing:.14em;color:#9a8a63;line-height:1}
+  .tile:active{transform:translateY(2px)}
+  .tile.selected{transform:translateY(-5px) scale(1.06);
+    box-shadow:0 9px 0 #b8860b,0 14px 18px rgba(0,0,0,.35),inset 0 0 0 3px #ffd23f}
+  .tile.hinted{animation:hintPulse .45s ease-in-out 3}
+  @keyframes hintPulse{0%,100%{box-shadow:0 4px 0 #c9b586,inset 0 0 0 1.5px #e7dcc0}
+    50%{box-shadow:0 4px 0 #1d9e75,inset 0 0 0 4px #2ee6a8;transform:translateY(-4px)}}
+  .tile.wrong{animation:shake .3s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .tile.gone{opacity:0;pointer-events:none;transform:scale(.6)}
+  .tile.empty{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.07);pointer-events:none}
+  .float-score{position:absolute;z-index:6;font-weight:800;color:#ffd23f;font-size:1.05rem;pointer-events:none;
+    text-shadow:0 2px 0 rgba(0,0,0,.4);animation:floatUp .9s ease-out forwards;transform:translate(-50%,-50%)}
+  @keyframes floatUp{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-46px}}
+
+  /* ---------- controls ---------- */
+  .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .ctl{background:#fff;color:#0b5a4a;border-radius:16px;font-weight:800;font-size:.95rem;padding:7px 4px 8px;
+    box-shadow:0 4px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+  .ctl:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .ctl .badge{font-size:.68rem;font-weight:800;color:#fff;background:#14957c;border-radius:999px;padding:1px 9px}
+  .ctl .badge.cost{background:#e59a00}
+  .howto{margin-top:12px;text-align:center;font-size:.82rem;color:#cdeee4;line-height:1.45}
+  .howto b{color:#ffd23f}
+
+  /* ---------- toast ---------- */
+  .toast{pointer-events:none;position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,90px);z-index:60;background:#123c33;color:#fff;
+    font-weight:700;font-size:.92rem;padding:10px 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);
+    box-shadow:0 10px 24px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.9,.3,1.3);max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+
+  /* ---------- modals ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(3,32,26,.72);display:none;
+    align-items:center;justify-content:center;
+    padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px))
+            calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+            calc(16px + env(safe-area-inset-left,0px))}
+  .overlay.open{display:flex}
+  .modal{width:min(400px,100%);border-radius:26px;padding:20px 18px 18px;text-align:center;position:relative;
+    animation:popIn .32s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes popIn{from{transform:scale(.8) translateY(24px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+  /* bonus game */
+  .slot-modal{background:linear-gradient(180deg,#b91c1c,#7f1d1d);border:3px solid #ffd23f;
+    box-shadow:0 0 0 4px #7f1d1d,0 24px 50px rgba(0,0,0,.5)}
+  .bulbs{display:flex;justify-content:space-between;padding:0 2px;margin-bottom:6px}
+  .bulb{width:11px;height:11px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #ffd23f}
+  .bulb:nth-child(even){background:#fff3c4;animation:bulbBlink .5s steps(2) infinite}
+  .bulb:nth-child(odd){animation:bulbBlink .5s steps(2) infinite reverse}
+  @keyframes bulbBlink{50%{opacity:.25;box-shadow:none}}
+  .slot-title{font-size:1.5rem;font-weight:800;letter-spacing:.06em;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1.1}
+  .slot-sub{font-size:.82rem;color:#ffe9a8;font-weight:600;margin-top:2px}
+  .reels{display:flex;gap:9px;justify-content:center;margin:16px 0 6px;
+    background:#450a0a;border-radius:18px;padding:12px;border:2px solid rgba(255,210,63,.5);
+    box-shadow:inset 0 8px 18px rgba(0,0,0,.7)}
+  .reel{flex:1;max-width:96px;aspect-ratio:.8;background:linear-gradient(180deg,#fff,#fdf6e3 70%,#e9dcba);
+    border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+    box-shadow:inset 0 10px 14px rgba(0,0,0,.18),inset 0 -10px 14px rgba(0,0,0,.18)}
+  .reel .sym{font-size:2.5rem;font-weight:900;line-height:1;font-family:"Songti SC","STSong","Noto Serif SC",serif}
+  .reel .sym-label{font-size:.55rem;font-weight:800;letter-spacing:.18em;color:#9a8a63;margin-top:3px}
+  .reel.spinning .sym{animation:reelBlur .09s linear infinite}
+  @keyframes reelBlur{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+  .reel.landed{animation:landBounce .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes landBounce{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+  .prize-line{min-height:1.7rem;font-size:1.18rem;font-weight:800;color:#fff;margin-top:8px}
+  .prize-line .gold{color:#ffd23f}
+  .big-btn{display:block;width:100%;margin-top:12px;border-radius:999px;padding:13px;font-size:1.12rem;font-weight:800;
+    letter-spacing:.04em;color:#5b3400;background:linear-gradient(180deg,#ffe066,#ffb703);
+    box-shadow:0 5px 0 #b97e00,0 10px 20px rgba(0,0,0,.35)}
+  .big-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b97e00}
+  .big-btn:disabled{opacity:.55;pointer-events:none}
+  .ghost-btn{display:block;width:100%;margin-top:9px;border-radius:999px;padding:10px;font-size:.95rem;font-weight:700;
+    color:#ffe9a8;background:transparent;border:1.5px solid rgba(255,233,168,.5)}
+  .paytable{margin-top:14px;font-size:.72rem;color:#fecaca;line-height:1.7;font-weight:600}
+  .paytable b{color:#ffd23f}
+
+  /* win modal */
+  .win-modal{background:#fff;color:#123c33;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+  .win-modal h2{margin:2px 0 0;font-size:1.9rem;font-weight:800;color:#0b6e5d}
+  .win-stars{font-size:2rem;color:#ffb703;letter-spacing:.2em;line-height:1.2}
+  .win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+  .win-stats .ws{background:#eefaf5;border-radius:14px;padding:8px 2px}
+  .win-stats .k{font-size:.58rem;font-weight:800;letter-spacing:.14em;color:#5b8a7d}
+  .win-stats .v{font-size:1.15rem;font-weight:800}
+  .win-modal .ghost-btn{color:#0b6e5d;border-color:#0b6e5d}
+
+  /* fail modal */
+  .fail-icon{font-size:2.6rem;line-height:1.15}
+  .fail-modal h2{color:#c0392b}
+  .fail-sub{margin:6px 0 0;font-size:.92rem;color:#5b8a7d;font-weight:600}
+  .fail-hearts{font-size:1.7rem;letter-spacing:.18em;color:#ff4757;margin-top:10px;line-height:1}
+  .fail-hearts .heart-empty{color:#d8e2de}
+  .fail-lives-text{margin:7px 0 2px;font-size:.85rem;font-weight:700;color:#123c33;font-variant-numeric:tabular-nums}
+
+  /* recharge shop */
+  .shop-modal{background:linear-gradient(180deg,#0e5c4b,#073f33);border:3px solid #ffd23f;color:#fff;
+    box-shadow:0 0 0 4px #073f33,0 24px 50px rgba(0,0,0,.5);max-height:92dvh;overflow-y:auto}
+  .shop-title{font-size:1.55rem;font-weight:800;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1.1}
+  .shop-sub{font-size:.84rem;color:#cdeee4;font-weight:600;margin-top:3px}
+  .shop-hearts{font-size:2rem;letter-spacing:.2em;color:#ff5d73;margin-top:12px;line-height:1;
+    text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .shop-hearts .heart-empty{color:rgba(255,255,255,.25);text-shadow:none}
+  .shop-regen{font-size:.82rem;font-weight:700;color:#ffe9a8;margin-top:6px;font-variant-numeric:tabular-nums}
+  .shop-coins{font-size:.85rem;font-weight:800;color:#fff;margin-top:4px}
+  .shop-section{margin-top:16px;text-align:left;font-size:.66rem;font-weight:800;letter-spacing:.18em;color:#bfe9dd}
+  .coin-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+  .coin-option{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:16px;
+    padding:11px 8px;color:#fff;font-weight:800;font-size:.95rem;line-height:1.3}
+  .coin-option .opt-hearts{color:#ff8fa0;font-size:1.05rem;letter-spacing:.1em}
+  .coin-option .opt-cost{display:block;margin-top:5px;color:#ffd23f;font-size:.88rem}
+  .coin-option:active{transform:translateY(2px)}
+  .coin-option:disabled{opacity:.42;pointer-events:none}
+  .pack-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);
+    border:1.5px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 12px;margin-top:9px;text-align:left}
+  .pack-info{flex:1;min-width:0}
+  .pack-name{font-weight:800;font-size:1rem;line-height:1.2}
+  .pack-name .best-tag{background:#ff5d5d;color:#fff;font-size:.58rem;font-weight:800;letter-spacing:.1em;
+    border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:5px}
+  .pack-desc{font-size:.78rem;color:#cdeee4;font-weight:600;line-height:1.35;margin-top:2px}
+  .pack-btn{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5b3400;font-weight:800;font-size:1rem;
+    border-radius:999px;padding:0 18px;box-shadow:0 4px 0 #b97e00;white-space:nowrap}
+  .pack-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97e00}
+  .pack-btn:disabled{opacity:.55;pointer-events:none}
+  .demo-note{margin-top:14px;font-size:.72rem;color:#9fd8c6;line-height:1.5;font-weight:600}
+
+  /* ---------- gift shop ---------- */
+  #giftOverlay{z-index:56}
+  .gift-btn{background:linear-gradient(180deg,#ff8fab,#e53888);color:#fff;font-weight:800;
+    font-size:.92rem;border-radius:999px;padding:0 14px;min-height:40px;margin-left:auto;
+    box-shadow:0 4px 0 #9d1c5c,0 6px 14px rgba(0,0,0,.25);white-space:nowrap}
+  .gift-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9d1c5c}
+  .level-row .levels-btn{margin-left:0}
+  .gift-modal{background:linear-gradient(180deg,#5b1a4d,#35102f);border:3px solid #ffd23f;color:#fff;
+    box-shadow:0 0 0 4px #35102f,0 24px 50px rgba(0,0,0,.5);max-height:92dvh;display:flex;flex-direction:column}
+  .gift-title{font-size:1.55rem;font-weight:800;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.4);line-height:1.1}
+  .gift-sub{font-size:.84rem;color:#f3d7ec;font-weight:600;margin-top:3px}
+  .gift-balances{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .gift-bal{background:rgba(0,0,0,.32);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;
+    padding:4px 14px;font-weight:800;font-size:.95rem}
+  .gift-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;
+    background:rgba(0,0,0,.3);border-radius:999px;padding:4px}
+  .gift-tab{background:transparent;color:#f3d7ec;font-weight:800;font-size:.92rem;border-radius:999px;min-height:38px}
+  .gift-tab.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5b3400;box-shadow:0 3px 0 #b97e00}
+  .gift-scroll{overflow-y:auto;margin-top:12px;padding:2px;scrollbar-width:thin}
+  .gift-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .gift-card{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.24);border-radius:18px;
+    padding:12px 9px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+  .gift-card.shake{animation:shake .3s ease}
+  .gift-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:1.9rem;
+    color:#c0392b;background:linear-gradient(180deg,#fff,#fdf6e3);box-shadow:0 4px 0 rgba(0,0,0,.3);line-height:1}
+  .gift-name{font-weight:800;font-size:.98rem;line-height:1.2;margin-top:8px}
+  .gift-desc{font-size:.74rem;color:#f3d7ec;font-weight:600;line-height:1.35;margin-top:3px;flex:1}
+  .gift-owned{position:absolute;top:7px;right:7px;background:#14957c;color:#fff;font-size:.62rem;
+    font-weight:800;border-radius:999px;padding:2px 8px}
+  .gift-buy{margin-top:9px;width:100%;border-radius:999px;padding:8px 4px;font-weight:800;font-size:.9rem;
+    color:#5b3400;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 #b97e00}
+  .gift-buy:active{transform:translateY(3px);box-shadow:0 1px 0 #b97e00}
+  .gift-buy.star-price{background:linear-gradient(180deg,#c39bff,#8b5cf6);color:#fff;box-shadow:0 4px 0 #5b21b6}
+  .gift-buy.equipped{background:rgba(255,255,255,.18);color:#bfe9dd;box-shadow:none;pointer-events:none}
+  .gift-result{display:none;margin-top:12px;background:rgba(255,210,63,.16);border:1.5px solid #ffd23f;
+    border-radius:14px;padding:9px 12px;font-weight:800;font-size:.95rem;color:#ffe9a8}
+  .gift-result.show{display:block}
+  .gift-earn{margin-top:12px;border-top:1.5px dashed rgba(255,255,255,.3);padding-top:11px}
+  .gift-earn.highlight{background:rgba(255,93,93,.14);border-radius:14px;padding:11px 8px 4px}
+  .gift-earn p{margin:0 0 8px;font-size:.8rem;font-weight:700;color:#f3d7ec}
+  .gift-earn-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gift-earn-btn{border-radius:999px;font-weight:800;font-size:.86rem;padding:9px 4px;color:#fff;
+    background:linear-gradient(180deg,#ff5d5d,#d92b2b);box-shadow:0 4px 0 #8f1616}
+  .gift-earn-btn.alt{background:linear-gradient(180deg,#2ec4a6,#14957c);box-shadow:0 4px 0 #0b5a4a}
+  .gift-earn-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+  .mygift-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);
+    border:1.5px solid rgba(255,255,255,.24);border-radius:16px;padding:9px 11px;margin-bottom:8px;text-align:left}
+  .mygift-row .gift-icon{width:44px;height:44px;font-size:1.45rem;border-radius:13px;flex:none}
+  .mygift-info{flex:1;min-width:0}
+  .mygift-name{font-weight:800;font-size:.95rem;line-height:1.2}
+  .mygift-desc{font-size:.74rem;color:#f3d7ec;font-weight:600;line-height:1.35}
+  .mygift-use{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5b3400;font-weight:800;font-size:.88rem;
+    border-radius:999px;padding:0 16px;box-shadow:0 4px 0 #b97e00;white-space:nowrap}
+  .mygift-use:active{transform:translateY(3px);box-shadow:0 1px 0 #b97e00}
+  .mygift-use:disabled{opacity:.45;pointer-events:none}
+  .mygift-use.equipped{background:rgba(255,255,255,.18);color:#bfe9dd;box-shadow:none}
+  .gift-empty{font-size:.88rem;color:#f3d7ec;font-weight:600;line-height:1.55;padding:14px 6px}
+  .gift-collection{margin-top:10px;font-size:.76rem;color:#e9c6e0;font-weight:600;line-height:1.6;text-align:left}
+
+  /* ---------- equippable themes ---------- */
+  body[data-theme="crimson"]{background:#6e0f1d;
+    background-image:radial-gradient(circle at 50% -10%,#a31621 0%,#6e0f1d 55%,#4a0a14 100%)}
+  body[data-theme="crimson"] .board-frame{background:#4a0a14}
+  body[data-theme="crimson"] .tile{background:linear-gradient(180deg,#fff5f5 0%,#ffe3e3 78%,#f5c6c6 100%)}
+  body[data-theme="royal"]{background:#3b1d6e;
+    background-image:radial-gradient(circle at 50% -10%,#5b2ea6 0%,#3b1d6e 55%,#251247 100%)}
+  body[data-theme="royal"] .board-frame{background:#251247}
+  body[data-theme="royal"] .tile{background:linear-gradient(180deg,#fffdf0 0%,#fdf0c0 78%,#ecd28a 100%)}
+  body[data-theme="midnight"]{background:#0b1e4b;
+    background-image:radial-gradient(circle at 50% -10%,#1d3a8a 0%,#0b1e4b 55%,#061233 100%)}
+  body[data-theme="midnight"] .board-frame{background:#061233}
+  body[data-theme="midnight"] .tile{background:linear-gradient(180deg,#f4f8ff 0%,#dbeafe 78%,#b8d0f5 100%)}
+  body[data-theme="sakura"]{background:#8e2a5c;
+    background-image:radial-gradient(circle at 50% -10%,#c14b83 0%,#8e2a5c 55%,#5f1a3d 100%)}
+  body[data-theme="sakura"] .board-frame{background:#5f1a3d}
+  body[data-theme="sakura"] .tile{background:linear-gradient(180deg,#fff7fa 0%,#ffe0ec 78%,#f8bbd0 100%)}
+
+  .confetti{position:fixed;top:-14px;z-index:70;width:9px;height:14px;border-radius:2px;pointer-events:none;
+    animation:confFall linear forwards}
+  @keyframes confFall{to{transform:translateY(108dvh) rotate(720deg);opacity:.7}}
+
+  /* ---------- utility bar / offline / settings ---------- */
+  .offline-banner{display:none;margin-bottom:9px;background:rgba(0,0,0,.4);
+    border:1.5px solid #ffd23f;color:#ffe9a8;border-radius:999px;padding:6px 14px;
+    font-size:.8rem;font-weight:700;text-align:center}
+  .offline-banner.show{display:block}
+  .utility-bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
+  .utility-btn{background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.25);color:#fff;
+    border-radius:999px;padding:0 15px;min-height:40px;font-weight:800;font-size:.86rem}
+  .utility-btn:active{transform:translateY(2px)}
+  #settingsOverlay{z-index:59}
+  .settings-modal{max-height:92dvh;overflow-y:auto;text-align:left}
+  .settings-modal h2{text-align:center}
+  .settings-sub{text-align:center;margin:5px 0 4px;font-size:.86rem;color:#5b8a7d;font-weight:600}
+  .toggle-row{display:flex;align-items:center;gap:10px;background:#eefaf5;border-radius:16px;
+    padding:10px 12px;margin-top:9px}
+  .toggle-info{flex:1;min-width:0}
+  .toggle-name{font-weight:800;font-size:1rem;color:#123c33;line-height:1.2}
+  .toggle-desc{font-size:.78rem;color:#5b8a7d;font-weight:600;line-height:1.35;margin-top:1px}
+  .switch{flex:none;width:58px;height:34px;min-height:34px;border-radius:999px;padding:3px;
+    background:#c8d8d2;transition:background .2s ease}
+  .switch .knob{display:block;width:28px;height:28px;border-radius:50%;background:#fff;
+    box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s ease}
+  .switch[aria-pressed="true"]{background:#14957c}
+  .switch[aria-pressed="true"] .knob{transform:translateX(24px)}
+  .settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .settings-action{border-radius:999px;padding:10px 6px;font-weight:800;font-size:.9rem;
+    color:#0b5a4a;background:#fff;border:2px solid #14957c}
+  .settings-action:active{transform:translateY(2px)}
+  .privacy-box{margin-top:14px;background:#f4faf7;border:1.5px solid #d7ece3;border-radius:16px;
+    padding:11px 13px;font-size:.8rem;color:#33554b;font-weight:600;line-height:1.55}
+  .privacy-box b{color:#0b6e5d}
+  .privacy-box p{margin:0 0 7px}
+  .privacy-box p:last-child{margin-bottom:0}
+  .version-line{margin-top:11px;text-align:center;font-size:.72rem;color:#8aa79d;font-weight:700}
+
+  @media (max-width:430px){
+    .topbar{gap:6px}
+    .logo{font-size:.96rem}
+    .pill{padding:4px 8px 4px 5px;font-size:.88rem}
+    .icon-btn{width:36px;height:36px;flex:none}
+  }
+  @media (max-width:400px){
+    .level-now{font-size:.95rem}
+    .gift-btn,.levels-btn{padding:0 10px;font-size:.85rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .slot-btn.ready,.energy-fill.full,.bulb{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="offline-banner" id="offlineBanner" role="status">📴 You're offline — keep playing, progress keeps saving on this device.</div>
+  <div class="topbar">
+    <div class="logo">MAHJONG <span class="accent">CONNECT</span><small>TILE MATCH · BONUS REWARDS</small></div>
+    <div class="spacer"></div>
+    <div class="pill" aria-label="Coins"><span class="coin-ic">$</span><span id="coins">0</span></div>
+    <div class="pill" aria-label="Stars"><span class="star-ic">★</span><span id="stars">0</span></div>
+    <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+  </div>
+
+  <div class="lives-row" aria-label="Lives">
+    <span class="lives-label">LIVES</span>
+    <span class="hearts" id="hearts"></span>
+    <span class="regen-text" id="regenText"></span>
+    <button class="life-plus-btn" id="lifePlusBtn" aria-label="Get more lives">+</button>
+  </div>
+
+  <div class="level-row">
+    <div class="level-now">LEVEL <span id="levelNow">1</span><span class="lvl-stars" id="levelStarsNow"></span></div>
+    <button class="gift-btn" id="giftBtn" aria-label="Open gift shop">🎁 Shop</button>
+    <button class="levels-btn" id="levelsBtn" aria-label="Choose level">☰ Levels</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">SCORE</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">BEST</div><div class="v" id="best">0</div></div>
+    <div class="stat"><div class="k">TIME LEFT</div><div class="v" id="time">5:00</div></div>
+  </div>
+
+  <div class="energy-row">
+    <div class="energy-label">BONUS<br>ENERGY</div>
+    <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
+    <button class="slot-btn" id="slotBtn">✨ BONUS</button>
+  </div>
+
+  <div class="board-frame">
+    <div class="board" id="board">
+      <svg class="wire" id="wire" viewBox="0 0 600 800" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctl" id="hintBtn">💡 Hint<span class="badge" id="hintBadge">×3</span></button>
+    <button class="ctl" id="shuffleBtn">⇄ Shuffle<span class="badge" id="shuffleBadge">×2</span></button>
+    <button class="ctl" id="restartBtn">↻ Restart<span class="badge" id="pairsBadge">24 pairs</span></button>
+  </div>
+
+  <p class="howto">Tap two <b>matching tiles</b> that can connect with <b>at most 2 turns</b> to clear them
+    before the <b>timer</b> runs out — time up costs <b>1 life ♥</b> (a free life refills every 30 minutes).
+    Fast matches build your <b>combo</b> and charge the <b>bonus game</b> — fill the energy bar for a free bonus play!
+    Spend the <b>coins &amp; stars</b> you earn in the <b>🎁 Gift Shop</b> on lives, tools, time and themes.
+    <span id="comboNote"></span><br>Your progress is saved on this device and the game works offline —
+    leave and come back anytime. Coins &amp; stars are virtual items with no cash value.</p>
+
+  <div class="utility-bar">
+    <button class="utility-btn" id="settingsBtn">⚙️ Settings</button>
+    <button class="utility-btn" id="shareBtn">↗ Share Score</button>
+    <button class="utility-btn" id="privacyBtn">🔒 Privacy</button>
+    <button class="utility-btn" id="restoreBtn">↩ Restore Purchases</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Bonus game -->
+<div class="overlay" id="slotOverlay" role="dialog" aria-modal="true" aria-label="Bonus game">
+  <div class="modal slot-modal">
+    <div class="bulbs" id="bulbs"></div>
+    <div class="slot-title">★ LUCKY BONUS ★</div>
+    <div class="slot-sub" id="slotSub">Match three symbols for a bonus reward!</div>
+    <div class="reels">
+      <div class="reel" id="reel0"><div class="sym" style="color:#c0392b">7</div><div class="sym-label">SEVEN</div></div>
+      <div class="reel" id="reel1"><div class="sym" style="color:#e59a00">★</div><div class="sym-label">STAR</div></div>
+      <div class="reel" id="reel2"><div class="sym" style="color:#c0392b">中</div><div class="sym-label">DRAGON</div></div>
+    </div>
+    <div class="prize-line" id="prizeLine"></div>
+    <button class="big-btn" id="spinBtn">PLAY BONUS</button>
+    <button class="ghost-btn" id="slotGiftBtn">🎁 Spend Rewards — Gift Shop</button>
+    <button class="ghost-btn" id="slotCloseBtn">Close</button>
+    <div class="paytable">
+      <b>7 7 7</b> = 777 coins &nbsp;·&nbsp; <b>★ ★ ★</b> = 5 stars &nbsp;·&nbsp; <b>中 中 中</b> = 200 coins<br>
+      <b>? ? ?</b> = 2 hints &nbsp;·&nbsp; <b>⇄ ⇄ ⇄</b> = 1 shuffle &nbsp;·&nbsp; <b>● ● ●</b> = 100 coins &nbsp;·&nbsp; pair of ● = 50 coins
+    </div>
+  </div>
+</div>
+
+<!-- Level complete -->
+<div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-label="Level complete">
+  <div class="modal win-modal">
+    <div class="win-stars" id="winStars">★★★</div>
+    <h2 id="winTitle">Level Cleared!</h2>
+    <div class="win-stats">
+      <div class="ws"><div class="k">SCORE</div><div class="v" id="winScore">0</div></div>
+      <div class="ws"><div class="k">TIME</div><div class="v" id="winTime">0:00</div></div>
+      <div class="ws"><div class="k">BONUS</div><div class="v" id="winBonus">+0</div></div>
+    </div>
+    <p class="win-unlock" id="winUnlock"></p>
+    <button class="big-btn" id="winSlotBtn">✨ Claim Free Bonus Play</button>
+    <button class="ghost-btn" id="winShareBtn">↗ Share My Score</button>
+    <button class="ghost-btn" id="winNextBtn">Next Level →</button>
+    <button class="ghost-btn" id="winLevelsBtn">☰ Choose Level</button>
+  </div>
+</div>
+
+<!-- Level failed -->
+<div class="overlay" id="failOverlay" role="dialog" aria-modal="true" aria-label="Level failed">
+  <div class="modal win-modal fail-modal">
+    <div class="fail-icon">💔</div>
+    <h2>Time's Up!</h2>
+    <p class="fail-sub" id="failSub"></p>
+    <div class="fail-hearts" id="failHearts"></div>
+    <p class="fail-lives-text" id="failLivesText"></p>
+    <button class="big-btn" id="failRetryBtn">↻ Retry Level</button>
+    <button class="ghost-btn" id="failShopBtn">♥ Get More Lives</button>
+    <button class="ghost-btn" id="failLevelsBtn">☰ Choose Level</button>
+  </div>
+</div>
+
+<!-- Recharge lives -->
+<div class="overlay" id="shopOverlay" role="dialog" aria-modal="true" aria-label="Recharge lives">
+  <div class="modal shop-modal">
+    <div class="shop-title">♥ RECHARGE LIVES</div>
+    <div class="shop-sub" id="shopSub">Out of lives? Refill instantly, or wait for the free timer.</div>
+    <div class="shop-hearts" id="shopHearts"></div>
+    <div class="shop-regen" id="shopRegen"></div>
+    <div class="shop-coins" id="shopCoins"></div>
+
+    <div class="shop-section">PAY WITH COINS</div>
+    <div class="coin-options">
+      <button class="coin-option" id="buyOneLifeBtn">
+        <span class="opt-hearts">♥</span><br>+1 Life
+        <span class="opt-cost">🪙 100 coins</span>
+      </button>
+      <button class="coin-option" id="buyFullLivesBtn">
+        <span class="opt-hearts">♥♥♥♥♥</span><br>Refill All Lives
+        <span class="opt-cost">🪙 400 coins</span>
+      </button>
+    </div>
+
+    <div class="shop-section">RECHARGE PACKS</div>
+    <div class="pack-row">
+      <div class="pack-info">
+        <div class="pack-name">Starter Pack</div>
+        <div class="pack-desc">Full lives ♥×5 + 500 coins</div>
+      </div>
+      <button class="pack-btn" data-pack="0" data-product-id="com.mahjongconnect.pack.starter" data-price="$0.99">$0.99</button>
+    </div>
+    <div class="pack-row">
+      <div class="pack-info">
+        <div class="pack-name">Value Pack<span class="best-tag">POPULAR</span></div>
+        <div class="pack-desc">Full lives ♥×5 + 1,500 coins + 3 hints</div>
+      </div>
+      <button class="pack-btn" data-pack="1" data-product-id="com.mahjongconnect.pack.value" data-price="$2.99">$2.99</button>
+    </div>
+    <div class="pack-row">
+      <div class="pack-info">
+        <div class="pack-name">Mega Pack<span class="best-tag">BEST VALUE</span></div>
+        <div class="pack-desc">Full lives ♥×5 + 3,000 coins + 5 hints + 3 shuffles + 3 stars</div>
+      </div>
+      <button class="pack-btn" data-pack="2" data-product-id="com.mahjongconnect.pack.mega" data-price="$4.99">$4.99</button>
+    </div>
+
+    <button class="ghost-btn" id="shopRestoreBtn">↩ Restore Purchases</button>
+    <button class="ghost-btn" id="shopCloseBtn">Close</button>
+    <div class="demo-note" id="shopDemoNote">Demo checkout — tapping a pack simulates a successful payment and refills your lives.
+      No real money is charged. In the App Store version, packs are sold through Apple In-App Purchase.
+      Coins &amp; stars are virtual items with no cash value and cannot be exchanged for money or prizes.
+      A free life also regenerates every 30 minutes.</div>
+  </div>
+</div>
+
+<!-- Gift shop -->
+<div class="overlay" id="giftOverlay" role="dialog" aria-modal="true" aria-label="Gift shop">
+  <div class="modal gift-modal">
+    <div class="gift-title">🎁 GIFT SHOP</div>
+    <div class="gift-sub">Spend coins &amp; stars you earn from levels and the bonus game.</div>
+    <div class="gift-balances">
+      <span class="gift-bal">🪙 <span id="giftCoins">0</span> coins</span>
+      <span class="gift-bal">★ <span id="giftStars">0</span> stars</span>
+    </div>
+    <div class="gift-tabs" role="tablist">
+      <button class="gift-tab active" id="giftTabStore" role="tab">🛍 Store</button>
+      <button class="gift-tab" id="giftTabMine" role="tab">🎒 My Gifts</button>
+    </div>
+    <div class="gift-scroll">
+      <div id="giftStoreView">
+        <div class="gift-grid" id="giftGrid"></div>
+        <div class="gift-result" id="giftResult" role="status"></div>
+        <div class="gift-earn" id="giftEarn">
+          <p id="giftEarnText">Need more rewards? Earn them in game, or top up:</p>
+          <div class="gift-earn-btns">
+            <button class="gift-earn-btn" id="giftEarnSlotBtn">✨ Play Bonus Game</button>
+            <button class="gift-earn-btn alt" id="giftEarnRechargeBtn">♥ Recharge Packs</button>
+          </div>
+        </div>
+      </div>
+      <div id="giftMineView" style="display:none">
+        <div id="myGiftList"></div>
+        <div class="gift-collection" id="giftCollection"></div>
+      </div>
+    </div>
+    <button class="ghost-btn" id="giftCloseBtn">Close</button>
+  </div>
+</div>
+
+<!-- Level selector -->
+<div class="overlay" id="levelsOverlay" role="dialog" aria-modal="true" aria-label="Choose level">
+  <div class="modal levels-modal">
+    <div class="levels-title">☰ SELECT LEVEL</div>
+    <div class="levels-sub" id="levelsSub"></div>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="ghost-btn" id="levelsCloseBtn">Close</button>
+    <div class="levels-note">Clear a level to unlock the next one.<br>Progress is saved on this device.</div>
+  </div>
+</div>
+
+<!-- Continue saved game -->
+<div class="overlay" id="continueOverlay" role="dialog" aria-modal="true" aria-label="Continue saved game">
+  <div class="modal win-modal">
+    <div class="win-stars">🀄</div>
+    <h2>Welcome Back!</h2>
+    <p class="fail-sub">Your saved progress was restored.</p>
+    <div class="continue-hearts" id="continueHearts"></div>
+    <div class="win-stats">
+      <div class="ws"><div class="k">LEVEL</div><div class="v" id="continueLevel">1</div></div>
+      <div class="ws"><div class="k">COINS</div><div class="v" id="continueCoins">0</div></div>
+      <div class="ws"><div class="k">STARS EARNED</div><div class="v" id="continueStars">0</div></div>
+    </div>
+    <button class="big-btn" id="continueBtn">▶ Continue</button>
+    <button class="ghost-btn" id="continueLevelsBtn">☰ Choose Level</button>
+    <div class="levels-note" style="color:#5b8a7d">Progress is saved on this device.</div>
+  </div>
+</div>
+
+<!-- Settings & privacy -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings and privacy">
+  <div class="modal win-modal settings-modal">
+    <h2>⚙️ Settings</h2>
+    <p class="settings-sub">Sound, music and vibration — your choices are saved on this device.</p>
+    <div class="toggle-row">
+      <div class="toggle-info"><div class="toggle-name">🔊 Sound Effects</div>
+        <div class="toggle-desc">Tile matches, rewards and button sounds.</div></div>
+      <button class="switch" id="sfxToggle" aria-pressed="true" aria-label="Toggle sound effects"><span class="knob"></span></button>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-info"><div class="toggle-name">🎵 Music</div>
+        <div class="toggle-desc">A gentle background melody while you play.</div></div>
+      <button class="switch" id="musicToggle" aria-pressed="false" aria-label="Toggle music"><span class="knob"></span></button>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-info"><div class="toggle-name">📳 Haptics</div>
+        <div class="toggle-desc">Vibration feedback on matches, rewards and mistakes.</div></div>
+      <button class="switch" id="hapticsToggle" aria-pressed="true" aria-label="Toggle haptics"><span class="knob"></span></button>
+    </div>
+    <div class="settings-actions">
+      <button class="settings-action" id="settingsShareBtn">↗ Share Score</button>
+      <button class="settings-action" id="settingsRestoreBtn">↩ Restore Purchases</button>
+    </div>
+    <div class="privacy-box" id="privacyBox">
+      <p><b>🔒 Privacy note.</b> Mahjong Connect has no account and no sign-in.
+        Your levels, coins, stars, lives and settings are stored only on this device —
+        nothing is uploaded, tracked or shared by the game.</p>
+      <p>The game works fully offline. Sharing only happens when you tap Share Score,
+        and it sends just the score text you see, through your device's share sheet.</p>
+      <p>Coins &amp; stars are virtual items for use inside the game only. They have no cash
+        value and cannot be exchanged for money or prizes. In this web version, recharge
+        packs are a free demo — no real money is charged. In the App Store version, any
+        purchase goes through Apple In-App Purchase and is covered by Apple's privacy policy.</p>
+    </div>
+    <button class="big-btn" id="settingsCloseBtn">Done</button>
+    <div class="version-line">Mahjong Connect · Version 1.0 · Works offline · Progress saved on this device</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var COLS=6, ROWS=8, TOTAL=COLS*ROWS;
+var TILE_TYPES=[
+  {g:"一",sub:"1 WAN",c:"#c0392b"},{g:"三",sub:"3 WAN",c:"#1a5276"},
+  {g:"五",sub:"5 WAN",c:"#c0392b"},{g:"七",sub:"7 WAN",c:"#1a5276"},
+  {g:"九",sub:"9 WAN",c:"#c0392b"},{g:"筒",sub:"DOTS",c:"#1e8449"},
+  {g:"条",sub:"BAMBOO",c:"#1e8449"},{g:"東",sub:"EAST",c:"#212f3d"},
+  {g:"南",sub:"SOUTH",c:"#212f3d"},{g:"西",sub:"WEST",c:"#212f3d"},
+  {g:"北",sub:"NORTH",c:"#212f3d"},{g:"中",sub:"DRAGON",c:"#c0392b"},
+  {g:"發",sub:"FORTUNE",c:"#1e8449"},{g:"白",sub:"WHITE",c:"#5d6d7e"},
+  {g:"梅",sub:"PLUM",c:"#a9326e"},{g:"蘭",sub:"ORCHID",c:"#6c3483"},
+  {g:"竹",sub:"FLOWER",c:"#117a65"},{g:"菊",sub:"MUM",c:"#b9770e"}
+];
+var SLOT_SYMBOLS=[
+  {g:"7",label:"SEVEN",c:"#c0392b"},{g:"★",label:"STAR",c:"#e59a00"},
+  {g:"中",label:"DRAGON",c:"#c0392b"},{g:"?",label:"HINT",c:"#1a5276"},
+  {g:"⇄",label:"SHUFFLE",c:"#117a65"},{g:"●",label:"COIN",c:"#e59a00"}
+];
+
+/* ---------- persistent wallet ---------- */
+var store={
+  get:function(k,d){try{var v=localStorage.getItem("mahjongConnect."+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+  set:function(k,v){try{localStorage.setItem("mahjongConnect."+k,JSON.stringify(v));}catch(e){}}
+};
+var MAX_LIVES=5, REGEN_MS=30*60*1000; /* one free life every 30 minutes */
+function savedMap(k){
+  var v=store.get(k,{});
+  return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};
+}
+var wallet={
+  coins:store.get("coins",200), stars:store.get("stars",0),
+  hints:store.get("hints",3), shuffles:store.get("shuffles",2),
+  best:store.get("best",0), sound:store.get("sound",true),
+  music:store.get("music",false), haptics:store.get("haptics",true),
+  lives:Math.max(0,Math.min(MAX_LIVES,store.get("lives",MAX_LIVES))),
+  nextLifeAt:store.get("nextLifeAt",null),
+  /* saved progress: unlocked level, resume point, per-level stars & best scores */
+  unlocked:Math.max(1,store.get("unlockedLevel",1)||1),
+  lastLevel:Math.max(1,store.get("lastLevel",1)||1),
+  levelStars:savedMap("levelStars"),
+  levelBest:savedMap("levelBest"),
+  /* gift shop: stored usable gifts, purchase collection, owned/equipped themes */
+  gifts:savedMap("gifts"),
+  giftOwned:savedMap("giftOwned"),
+  themesOwned:(function(){var v=store.get("themesOwned",["jade"]);
+    return Array.isArray(v)&&v.length?v:["jade"];})(),
+  theme:store.get("theme","jade")
+};
+function saveWallet(){
+  store.set("coins",wallet.coins);store.set("stars",wallet.stars);
+  store.set("hints",wallet.hints);store.set("shuffles",wallet.shuffles);
+  store.set("best",wallet.best);store.set("sound",wallet.sound);
+  store.set("music",wallet.music);store.set("haptics",wallet.haptics);
+  store.set("lives",wallet.lives);store.set("nextLifeAt",wallet.nextLifeAt);
+  store.set("unlockedLevel",wallet.unlocked);
+  store.set("lastLevel",wallet.lastLevel);
+  store.set("levelStars",wallet.levelStars);
+  store.set("levelBest",wallet.levelBest);
+  store.set("gifts",wallet.gifts);
+  store.set("giftOwned",wallet.giftOwned);
+  store.set("themesOwned",wallet.themesOwned);
+  store.set("theme",wallet.theme);
+}
+function applyTheme(){
+  if(wallet.themesOwned.indexOf(wallet.theme)<0)wallet.theme="jade";
+  document.body.dataset.theme=wallet.theme;
+}
+function giftTokenCount(){
+  return (wallet.gifts.life||0)+(wallet.gifts.refill||0)+
+    (wallet.gifts.time||0)+(wallet.gifts.energy||0);
+}
+function totalLevelStars(){
+  var n=0;
+  for(var k in wallet.levelStars)n+=wallet.levelStars[k]||0;
+  return n;
+}
+function starsHTML(n){
+  var s="";
+  for(var i=0;i<3;i++)s+=i<n?"★":'<span class="dim">★</span>';
+  return s;
+}
+
+/* ---------- state ---------- */
+var board=[], selected=null, level=1, score=0, pairsLeft=24;
+var combo=0, lastMatchAt=0, energy=0, freeSpin=false;
+var seconds=0, timeLimit=330, timerId=null, paused=false, busy=false, gameOver=false;
+var slotFromWin=false, spinning=false, spinClaimed=true;
+var pendingLevel=null, shopProcessing=false, awaitingStart=false;
+
+var $=function(id){return document.getElementById(id);};
+var boardEl=$("board"), wireEl=$("wire");
+
+/* ---------- sound ---------- */
+var audioCtx=null;
+function beep(freq,dur,type,delay,vol){
+  if(!wallet.sound)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime+(delay||0);
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sndSelect(){beep(660,0.07,"triangle");}
+function sndMatch(c){beep(880+c*60,0.12,"sine");beep(1320+c*60,0.16,"sine",0.07);}
+function sndWrong(){beep(180,0.16,"sawtooth",0,0.05);}
+function sndCoin(){[988,1319,1568].forEach(function(f,i){beep(f,0.14,"triangle",i*0.07);});}
+function sndWin(){[523,659,784,1047,1319].forEach(function(f,i){beep(f,0.22,"triangle",i*0.11);});}
+
+/* ---------- haptics (Capacitor Haptics plugin, else Vibration API) ---------- */
+function haptic(kind){
+  if(!wallet.haptics)return;
+  try{
+    var H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;
+    if(H){
+      if(kind==="success"&&H.notification)H.notification({type:"SUCCESS"});
+      else if(kind==="error"&&H.notification)H.notification({type:"ERROR"});
+      else if(H.impact)H.impact({style:kind==="medium"?"MEDIUM":"LIGHT"});
+      return;
+    }
+    if(navigator.vibrate){
+      navigator.vibrate(kind==="success"?[35,60,35,60,70]:
+        kind==="error"?[70,50,70]:kind==="medium"?35:15);
+    }
+  }catch(e){}
+}
+
+/* ---------- background music (gentle pentatonic loop, off by default) ---------- */
+var musicTimer=null,musicStep=0;
+var MUSIC_NOTES=[523,587,659,784,880,784,659,587,523,587,659,587,440,523,587,523];
+function startMusic(){
+  if(!wallet.music||musicTimer||document.hidden)return;
+  var tick=function(){
+    if(!wallet.music)return;
+    var f=MUSIC_NOTES[musicStep%MUSIC_NOTES.length];musicStep++;
+    var keep=wallet.sound;wallet.sound=true; /* music has its own switch */
+    beep(f,0.42,"triangle",0,0.035);
+    if(musicStep%4===0)beep(f/2,0.7,"sine",0,0.028);
+    wallet.sound=keep;
+  };
+  tick();musicTimer=setInterval(tick,520);
+}
+function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null;}
+function syncMusic(){if(wallet.music)startMusic();else stopMusic();}
+document.addEventListener("pointerdown",function(){syncMusic();},{once:true});
+
+/* ---------- helpers ---------- */
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmtTime(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+var toastTimer=null;
+function toast(msg){
+  var el=$("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},2200);
+}
+function confetti(n){
+  var colors=["#ffd23f","#ff5d5d","#2ee6a8","#4dabf7","#ff8fab","#ffffff"];
+  for(var i=0;i<n;i++){
+    var d=document.createElement("div");d.className="confetti";
+    d.style.left=(Math.random()*100)+"vw";
+    d.style.background=colors[i%colors.length];
+    d.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    d.style.animationDelay=(Math.random()*0.4)+"s";
+    document.body.appendChild(d);
+    (function(el){setTimeout(function(){el.remove();},3800);})(d);
+  }
+}
+
+/* ---------- lives ---------- */
+function heartsHTML(){
+  var s="";
+  for(var i=0;i<MAX_LIVES;i++)
+    s+=i<wallet.lives?"♥":'<span class="heart-empty">♥</span>';
+  return s;
+}
+function regenCountdownText(){
+  if(wallet.lives>=MAX_LIVES)return "Full ♥";
+  if(!wallet.nextLifeAt)return "";
+  var ms=Math.max(0,wallet.nextLifeAt-Date.now());
+  var s=Math.ceil(ms/1000);
+  return "Next ♥ in "+Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+}
+function applyRegen(){
+  if(wallet.lives>=MAX_LIVES){wallet.nextLifeAt=null;return;}
+  if(!wallet.nextLifeAt){wallet.nextLifeAt=Date.now()+REGEN_MS;return;}
+  var now=Date.now();
+  while(wallet.lives<MAX_LIVES&&wallet.nextLifeAt&&now>=wallet.nextLifeAt){
+    wallet.lives++;
+    wallet.nextLifeAt+=REGEN_MS;
+  }
+  if(wallet.lives>=MAX_LIVES)wallet.nextLifeAt=null;
+}
+function loseLife(){
+  wallet.lives=Math.max(0,wallet.lives-1);
+  if(wallet.lives<MAX_LIVES&&!wallet.nextLifeAt)
+    wallet.nextLifeAt=Date.now()+REGEN_MS;
+  saveWallet();renderHUD();
+}
+function addLives(n){
+  wallet.lives=Math.min(MAX_LIVES,wallet.lives+n);
+  if(wallet.lives>=MAX_LIVES)wallet.nextLifeAt=null;
+  else if(!wallet.nextLifeAt)wallet.nextLifeAt=Date.now()+REGEN_MS;
+  saveWallet();renderHUD();
+}
+function renderLives(){
+  $("hearts").innerHTML=heartsHTML();
+  $("regenText").textContent=regenCountdownText();
+  $("lifePlusBtn").classList.toggle("urgent",wallet.lives<=0);
+}
+function renderTime(){
+  var rem=Math.max(0,timeLimit-seconds);
+  var el=$("time");
+  el.textContent=fmtTime(rem);
+  el.classList.toggle("time-low",rem<=30&&!gameOver);
+}
+
+/* ---------- HUD ---------- */
+function renderHUD(){
+  $("coins").textContent=wallet.coins;
+  $("stars").textContent=wallet.stars;
+  $("levelNow").textContent=level;
+  $("levelStarsNow").innerHTML=starsHTML(wallet.levelStars[level]||0);
+  $("score").textContent=score;
+  $("best").textContent=Math.max(wallet.best,score);
+  renderTime();renderLives();
+  $("pairsBadge").textContent=pairsLeft+" pairs left";
+  var hb=$("hintBadge"),sb=$("shuffleBadge");
+  if(wallet.hints>0){hb.textContent="×"+wallet.hints;hb.className="badge";}
+  else{hb.textContent="30 coins";hb.className="badge cost";}
+  if(wallet.shuffles>0){sb.textContent="×"+wallet.shuffles;sb.className="badge";}
+  else{sb.textContent="40 coins";sb.className="badge cost";}
+  var fill=$("energyFill");
+  fill.style.width=energy+"%";
+  fill.classList.toggle("full",energy>=100);
+  $("slotBtn").classList.toggle("ready",freeSpin||energy>=100);
+  $("slotBtn").textContent=(freeSpin||energy>=100)?"✨ FREE BONUS":"✨ BONUS";
+  $("soundBtn").textContent=wallet.sound?"🔊":"🔇";
+  var note=$("comboNote");
+  if(combo>=2)note.innerHTML=' Combo <b>×'+combo+'</b> — keep it going!';
+  else note.textContent="";
+  var tokens=giftTokenCount();
+  $("giftBtn").textContent="🎁 Shop"+(tokens>0?" ("+tokens+")":"");
+  if($("giftOverlay").classList.contains("open"))renderGiftShop();
+}
+
+/* ---------- board generation ---------- */
+function typesForLevel(lv){return Math.min(8+(lv-1)*2,18);}
+function buildDeck(lv){
+  var nTypes=typesForLevel(lv), deck=[], i;
+  var base=Math.floor(TOTAL/nTypes/2)*2;           /* even copies per type */
+  var counts=[];
+  for(i=0;i<nTypes;i++)counts.push(base);
+  var remaining=TOTAL-base*nTypes;                  /* distribute leftover in pairs */
+  var order=shuffleArr(TILE_TYPES.map(function(_,idx){return idx;})).slice(0,nTypes);
+  i=0;
+  while(remaining>=2){counts[i%nTypes]+=2;remaining-=2;i++;}
+  order.forEach(function(typeIdx,k){
+    for(var j=0;j<counts[k];j++)deck.push(typeIdx);
+  });
+  return shuffleArr(deck);
+}
+function newLevel(lv){
+  level=lv;score=0;combo=0;lastMatchAt=0;seconds=0;gameOver=false;selected=null;paused=false;
+  wallet.lastLevel=lv;
+  if(lv>wallet.unlocked)wallet.unlocked=lv;
+  saveWallet();
+  timeLimit=Math.max(180,330-(lv-1)*15); /* 5:30 on level 1, tighter as levels rise */
+  pairsLeft=TOTAL/2;
+  var deck;
+  do{deck=buildDeck(lv);board=deck.slice();}while(!findAnyPair());
+  renderBoard();renderHUD();startTimer();
+}
+function renderBoard(){
+  boardEl.querySelectorAll(".tile,.float-score").forEach(function(el){el.remove();});
+  wireEl.innerHTML="";
+  board.forEach(function(typeIdx,i){
+    var b=document.createElement("button");
+    b.className="tile";b.dataset.i=i;
+    if(typeIdx===null){b.classList.add("empty");b.disabled=true;b.setAttribute("aria-hidden","true");}
+    else{
+      var t=TILE_TYPES[typeIdx];
+      b.innerHTML='<span class="glyph" style="color:'+t.c+'">'+t.g+'</span><span class="sub">'+t.sub+'</span>';
+      b.setAttribute("aria-label",t.sub+" tile");
+      b.addEventListener("click",function(){onTile(i);});
+    }
+    boardEl.appendChild(b);
+  });
+}
+function tileEl(i){return boardEl.querySelector('.tile[data-i="'+i+'"]');}
+
+/* ---------- path finding (≤2 turns, border ring allowed) ---------- */
+function findPath(a,b){
+  var ax=a%COLS, ay=Math.floor(a/COLS), bx=b%COLS, by=Math.floor(b/COLS);
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  var queue=[{x:ax,y:ay,dir:-1,turns:0,path:[[ax,ay]]}];
+  var seen={};
+  while(queue.length){
+    var cur=queue.shift();
+    for(var d=0;d<4;d++){
+      var turns=cur.turns+((cur.dir!==-1&&cur.dir!==d)?1:0);
+      if(turns>2)continue;
+      var nx=cur.x+dirs[d][0], ny=cur.y+dirs[d][1];
+      if(nx<-1||nx>COLS||ny<-1||ny>ROWS)continue;
+      var isTarget=(nx===bx&&ny===by);
+      if(!isTarget){
+        if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS&&board[ny*COLS+nx]!==null)continue;
+      }
+      var key=nx+","+ny+","+d;
+      if(seen[key]!==undefined&&seen[key]<=turns)continue;
+      seen[key]=turns;
+      var path=cur.path.concat([[nx,ny]]);
+      if(isTarget)return path;
+      queue.push({x:nx,y:ny,dir:d,turns:turns,path:path});
+    }
+  }
+  return null;
+}
+function findAnyPair(){
+  var byType={};
+  board.forEach(function(t,i){if(t!==null){(byType[t]=byType[t]||[]).push(i);}});
+  for(var t in byType){
+    var cells=byType[t];
+    for(var i=0;i<cells.length;i++)
+      for(var j=i+1;j<cells.length;j++)
+        if(findPath(cells[i],cells[j]))return [cells[i],cells[j]];
+  }
+  return null;
+}
+function drawWire(path){
+  var pts=[],i;
+  for(i=0;i<path.length;i++){
+    var p=path[i];
+    if(i===0||i===path.length-1){pts.push(p);continue;}
+    var prev=path[i-1],next=path[i+1];
+    if(!((prev[0]===p[0]&&next[0]===p[0])||(prev[1]===p[1]&&next[1]===p[1])))pts.push(p);
+  }
+  var d=pts.map(function(p,i){
+    return (i===0?"M":"L")+((p[0]+0.5)*100)+" "+((p[1]+0.5)*100);
+  }).join(" ");
+  wireEl.innerHTML='<path d="'+d+'" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path d="'+d+'" fill="none" stroke="#fff7d6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  setTimeout(function(){wireEl.innerHTML="";},420);
+}
+function floatScore(i,text){
+  var el=document.createElement("div");el.className="float-score";el.textContent=text;
+  el.style.left=((i%COLS)+0.5)/COLS*100+"%";
+  el.style.top=(Math.floor(i/COLS)+0.5)/ROWS*100+"%";
+  boardEl.appendChild(el);
+  setTimeout(function(){el.remove();},920);
+}
+
+/* ---------- gameplay ---------- */
+function onTile(i){
+  if(busy||paused||gameOver||board[i]===null)return;
+  if(selected===null){
+    selected=i;tileEl(i).classList.add("selected");sndSelect();return;
+  }
+  if(selected===i){
+    tileEl(i).classList.remove("selected");selected=null;return;
+  }
+  var a=selected,b=i;
+  if(board[a]!==board[b]){
+    tileEl(a).classList.remove("selected");
+    selected=b;tileEl(b).classList.add("selected");sndSelect();
+    combo=0;renderHUD();return;
+  }
+  var path=findPath(a,b);
+  if(!path){
+    var ea=tileEl(a),eb=tileEl(b);
+    ea.classList.add("wrong");eb.classList.add("wrong");sndWrong();haptic("error");
+    toast("Those tiles can't connect — path is blocked!");
+    setTimeout(function(){ea.classList.remove("wrong");eb.classList.remove("wrong");},320);
+    ea.classList.remove("selected");selected=b;eb.classList.add("selected");
+    return;
+  }
+  /* match! */
+  busy=true;selected=null;
+  drawWire(path);
+  var now=Date.now();
+  combo=(now-lastMatchAt<4500)?combo+1:1;
+  lastMatchAt=now;
+  var gained=100+(combo-1)*50;
+  score+=gained;pairsLeft--;
+  energy=Math.min(100,energy+7+combo*2);
+  sndMatch(combo);haptic(combo>=3?"success":"medium");
+  floatScore(b,"+"+gained+(combo>=2?"  ×"+combo:""));
+  var ea2=tileEl(a),eb2=tileEl(b);
+  ea2.classList.remove("selected");
+  setTimeout(function(){ea2.classList.add("gone");eb2.classList.add("gone");},180);
+  board[a]=null;board[b]=null;
+  if(score>wallet.best)wallet.best=score;
+  if(score>(wallet.levelBest[level]||0))wallet.levelBest[level]=score;
+  saveWallet();
+  renderHUD();
+  setTimeout(function(){
+    busy=false;
+    ea2.classList.add("empty");eb2.classList.add("empty");
+    ea2.innerHTML="";eb2.innerHTML="";ea2.disabled=true;eb2.disabled=true;
+    if(pairsLeft<=0){levelComplete();return;}
+    if(energy>=100&&!freeSpin){
+      freeSpin=true;renderHUD();
+      toast("⚡ Bonus energy full — free bonus play!");
+      setTimeout(function(){openSlot(false);},650);
+      return;
+    }
+    if(!findAnyPair()){
+      toast("No moves left — shuffling the board for free!");
+      setTimeout(function(){doShuffle(true);},700);
+    }
+  },430);
+}
+
+function levelComplete(){
+  gameOver=true;stopTimer();sndWin();haptic("success");confetti(70);
+  var timeBonus=Math.max(0,300-seconds*2);
+  var coinBonus=100+Math.floor(timeBonus/2);
+  var starsEarned=seconds<=150?3:(seconds<=260?2:1);
+  wallet.coins+=coinBonus;wallet.stars+=1;freeSpin=true;energy=100;
+  if(starsEarned>(wallet.levelStars[level]||0))wallet.levelStars[level]=starsEarned;
+  if(score>(wallet.levelBest[level]||0))wallet.levelBest[level]=score;
+  var newlyUnlocked=level+1>wallet.unlocked;
+  if(newlyUnlocked)wallet.unlocked=level+1;
+  wallet.lastLevel=level+1; /* resume point if the player leaves now */
+  saveWallet();renderHUD();
+  $("winStars").textContent="★★★".slice(0,starsEarned)+"☆☆☆".slice(0,3-starsEarned);
+  $("winTitle").textContent="Level "+level+" Cleared!";
+  $("winUnlock").textContent=newlyUnlocked?"🔓 Level "+(level+1)+" unlocked!":"";
+  $("winScore").textContent=score;
+  $("winTime").textContent=fmtTime(seconds);
+  $("winBonus").textContent="+"+coinBonus+" coins";
+  setTimeout(function(){$("winOverlay").classList.add("open");},550);
+}
+
+/* ---------- tools ---------- */
+function doShuffle(free){
+  var cells=[],tiles=[],i;
+  board.forEach(function(t,idx){if(t!==null){cells.push(idx);tiles.push(t);}});
+  var guard=0;
+  do{shuffleArr(tiles);cells.forEach(function(c,k){board[c]=tiles[k];});guard++;}
+  while(!findAnyPair()&&guard<60);
+  selected=null;combo=0;
+  renderBoard();renderHUD();
+  beep(520,0.1,"triangle");beep(780,0.12,"triangle",0.08);
+  if(!free)toast("Board shuffled!");
+}
+$("hintBtn").addEventListener("click",function(){
+  if(busy||paused||gameOver)return;
+  var pair=findAnyPair();
+  if(!pair){toast("No moves — try Shuffle!");return;}
+  if(wallet.hints>0)wallet.hints--;
+  else if(wallet.coins>=30)wallet.coins-=30;
+  else{toast("Not enough coins for a hint. Play the bonus game!");return;}
+  saveWallet();renderHUD();sndSelect();
+  pair.forEach(function(i){
+    var el=tileEl(i);el.classList.remove("hinted");
+    void el.offsetWidth;el.classList.add("hinted");
+    setTimeout(function(){el.classList.remove("hinted");},1400);
+  });
+});
+$("shuffleBtn").addEventListener("click",function(){
+  if(busy||paused||gameOver)return;
+  if(wallet.shuffles>0)wallet.shuffles--;
+  else if(wallet.coins>=40)wallet.coins-=40;
+  else{toast("Not enough coins to shuffle. Play the bonus game!");return;}
+  saveWallet();doShuffle(false);
+});
+$("restartBtn").addEventListener("click",function(){
+  if(spinning)return;
+  if(tryStartLevel(level))toast("Level "+level+" restarted");
+});
+$("soundBtn").addEventListener("click",function(){
+  wallet.sound=!wallet.sound;saveWallet();renderHUD();renderSettings();
+  haptic("light");
+  if(wallet.sound)sndSelect();
+});
+
+/* ---------- timer ---------- */
+function startTimer(){
+  stopTimer();
+  timerId=setInterval(function(){
+    if(paused||gameOver)return;
+    seconds++;renderTime();
+    var rem=timeLimit-seconds;
+    if(rem>0&&rem<=5)beep(980,0.08,"square",0,0.05);
+    if(seconds>=timeLimit){timeUp();return;}
+    if(combo>=2&&Date.now()-lastMatchAt>=4500){combo=0;renderHUD();}
+  },1000);
+}
+function timeUp(){
+  if(gameOver)return;
+  gameOver=true;stopTimer();renderTime();
+  loseLife();
+  beep(392,0.25,"triangle");beep(311,0.25,"triangle",0.2);beep(233,0.4,"triangle",0.4);haptic("error");
+  updateFailUI();
+  setTimeout(function(){$("failOverlay").classList.add("open");},450);
+}
+function updateFailUI(){
+  $("failSub").textContent=pairsLeft+" pair"+(pairsLeft===1?" was":"s were")+" left on the board. You lost 1 life.";
+  $("failHearts").innerHTML=heartsHTML();
+  $("failLivesText").textContent=wallet.lives>0
+    ? wallet.lives+" of "+MAX_LIVES+" lives left · "+regenCountdownText().toLowerCase()
+    : "No lives left — recharge, or wait for a free life ("+regenCountdownText().replace("Next ♥ in ","")+").";
+  $("failRetryBtn").textContent=wallet.lives>0?"↻ Retry Level":"♥ Recharge Lives";
+}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;}
+
+/* ---------- recharge shop ---------- */
+/* In-App Purchase catalog. Product IDs must match App Store Connect exactly;
+   prices shown here are the fallback until StoreKit returns localized prices. */
+var PACKS=[
+  {productId:"com.mahjongconnect.pack.starter",name:"Starter Pack",price:"$0.99",coins:500,hints:0,shuffles:0,stars:0},
+  {productId:"com.mahjongconnect.pack.value",name:"Value Pack",price:"$2.99",coins:1500,hints:3,shuffles:0,stars:0},
+  {productId:"com.mahjongconnect.pack.mega",name:"Mega Pack",price:"$4.99",coins:3000,hints:5,shuffles:3,stars:3}
+];
+/* StoreKit bridge: uses a native plugin when the game runs inside the iOS app
+   (Capacitor InAppPurchase/StoreKit plugin, or a WKWebView message handler
+   named "storeKit" that replies via window.__storeKitReply). On the web there
+   is no native store, so purchases fall back to the free demo checkout. */
+var StoreKit=(function(){
+  var pending={},seq=0;
+  function plugin(){
+    var P=window.Capacitor&&window.Capacitor.Plugins;
+    return (P&&(P.InAppPurchase||P.StoreKit))||null;
+  }
+  function handler(){
+    return (window.webkit&&window.webkit.messageHandlers&&
+      window.webkit.messageHandlers.storeKit)||null;
+  }
+  window.__storeKitReply=function(id,ok,payload){
+    var cb=pending[id];if(!cb)return;delete pending[id];
+    if(ok)cb.resolve(payload||{});else cb.reject(new Error((payload&&payload.message)||"Store error"));
+  };
+  function call(action,productId){
+    var pl=plugin();
+    if(pl){
+      var fn=action==="purchase"?(pl.purchase||pl.order):
+             action==="restore"?(pl.restore||pl.restorePurchases):
+             (pl.getProducts||pl.products);
+      if(!fn)return Promise.reject(new Error("Store plugin missing "+action));
+      var arg=action==="products"?{productIds:PACKS.map(function(x){return x.productId;})}
+              :action==="purchase"?{productId:productId}:{};
+      return Promise.resolve(fn.call(pl,arg));
+    }
+    var h=handler();
+    if(h){
+      return new Promise(function(resolve,reject){
+        var id="sk"+(++seq);
+        pending[id]={resolve:resolve,reject:reject};
+        setTimeout(function(){
+          if(pending[id]){delete pending[id];reject(new Error("Store timed out"));}
+        },120000);
+        h.postMessage({id:id,action:action,productId:productId||null});
+      });
+    }
+    return Promise.reject(new Error("No native store"));
+  }
+  return {
+    isNative:function(){return !!(plugin()||handler());},
+    purchase:function(productId){return call("purchase",productId);},
+    restore:function(){return call("restore");},
+    getProducts:function(){return call("products");}
+  };
+})();
+function grantPack(pack,demo){
+  wallet.lives=MAX_LIVES;wallet.nextLifeAt=null;
+  wallet.coins+=pack.coins;wallet.hints+=pack.hints;
+  wallet.shuffles+=pack.shuffles;wallet.stars+=pack.stars;
+  saveWallet();renderHUD();
+  sndCoin();haptic("success");confetti(60);
+  toast(demo?"✅ Demo purchase successful — lives refilled + "+pack.coins+" coins!"
+            :"✅ Purchase complete — lives refilled + "+pack.coins+" coins!");
+  updateShopUI();
+  if(!maybeStartPending())closeShop();
+}
+function restorePurchases(){
+  haptic("light");
+  if(!StoreKit.isNative()){
+    toast("Demo version: nothing to restore — packs here are free. In the App Store version this checks your Apple ID.");
+    return;
+  }
+  toast("Checking the App Store for previous purchases…");
+  StoreKit.restore().then(function(res){
+    var n=(res&&(res.restored||res.count))||0;
+    toast(n>0?"↩ Restored "+n+" purchase"+(n===1?"":"s")+"!"
+             :"No previous purchases found for this Apple ID.");
+    haptic(n>0?"success":"light");
+  }).catch(function(){
+    toast("Restore couldn't reach the App Store — please try again.");
+    haptic("error");
+  });
+}
+function anyOverlayOpen(){
+  return !!document.querySelector(".overlay.open");
+}
+function tryStartLevel(lv){
+  applyRegen();saveWallet();renderLives();
+  if(wallet.lives<=0){
+    pendingLevel=lv;
+    openShop();
+    toast("Out of lives! Recharge to keep playing ♥");
+    return false;
+  }
+  pendingLevel=null;awaitingStart=false;
+  newLevel(lv);
+  return true;
+}
+function openShop(){
+  paused=true;
+  updateShopUI();
+  $("shopOverlay").classList.add("open");
+  if(StoreKit.isNative()){
+    $("shopDemoNote").textContent="Purchases are processed by Apple In-App Purchase. "+
+      "Coins & stars are virtual items with no cash value and cannot be exchanged for money or prizes. "+
+      "A free life also regenerates every 30 minutes.";
+    StoreKit.getProducts().then(function(res){
+      var list=(res&&(res.products||res))||[];
+      if(!Array.isArray(list))return;
+      list.forEach(function(prod){
+        var pack=PACKS.filter(function(x){return x.productId===(prod.productId||prod.id);})[0];
+        var price=prod.localizedPrice||prod.priceString||prod.price;
+        if(pack&&price)pack.price=String(price);
+      });
+      updateShopUI();
+    }).catch(function(){});
+  }
+}
+function closeShop(){
+  if(shopProcessing)return;
+  $("shopOverlay").classList.remove("open");
+  if(maybeStartPending())return;
+  if($("failOverlay").classList.contains("open"))updateFailUI();
+  paused=gameOver||awaitingStart||anyOverlayOpen()||(pendingLevel!==null&&wallet.lives<=0);
+  if(pendingLevel!==null&&wallet.lives<=0)
+    toast("Out of lives — "+regenCountdownText().toLowerCase()+", or tap ♥ + to recharge.");
+}
+function maybeStartPending(){
+  if(pendingLevel!==null&&wallet.lives>0){
+    var lv=pendingLevel;pendingLevel=null;awaitingStart=false;
+    $("shopOverlay").classList.remove("open");
+    $("failOverlay").classList.remove("open");
+    $("continueOverlay").classList.remove("open");
+    $("levelsOverlay").classList.remove("open");
+    newLevel(lv);
+    return true;
+  }
+  return false;
+}
+function updateShopUI(){
+  $("shopHearts").innerHTML=heartsHTML();
+  $("shopRegen").textContent=wallet.lives>=MAX_LIVES
+    ? "Lives are full ♥"
+    : "Free life timer: "+regenCountdownText().replace("Next ♥ in ","next ♥ in ");
+  $("shopCoins").textContent="🪙 Your coins: "+wallet.coins;
+  $("shopSub").textContent=wallet.lives<=0
+    ? "You're out of lives! Refill instantly, or wait for the free timer."
+    : "Top up your lives, or grab a pack for coins and tools.";
+  $("buyOneLifeBtn").disabled=shopProcessing||wallet.lives>=MAX_LIVES||wallet.coins<100;
+  $("buyFullLivesBtn").disabled=shopProcessing||wallet.lives>=MAX_LIVES||wallet.coins<400;
+  document.querySelectorAll(".pack-btn").forEach(function(btn){
+    if(!shopProcessing){btn.disabled=false;btn.textContent=btn.dataset.price;}
+  });
+  $("shopCloseBtn").textContent=(pendingLevel!==null&&wallet.lives<=0)
+    ? "Wait for Free Life ("+regenCountdownText().replace("Next ♥ in ","")+")"
+    : "Close";
+}
+function buyLivesWithCoins(n,cost){
+  if(shopProcessing)return;
+  if(wallet.lives>=MAX_LIVES){toast("Lives are already full ♥");return;}
+  if(wallet.coins<cost){toast("Not enough coins — play the bonus game or grab a pack!");return;}
+  wallet.coins-=cost;saveWallet();
+  addLives(n);
+  sndCoin();haptic("success");confetti(28);
+  toast("♥ Lives refilled: "+wallet.lives+"/"+MAX_LIVES);
+  updateShopUI();
+  maybeStartPending();
+}
+$("buyOneLifeBtn").addEventListener("click",function(){buyLivesWithCoins(1,100);});
+$("buyFullLivesBtn").addEventListener("click",function(){buyLivesWithCoins(MAX_LIVES,400);});
+document.querySelectorAll(".pack-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(shopProcessing)return;
+    var pack=PACKS[parseInt(btn.dataset.pack,10)];
+    shopProcessing=true;
+    document.querySelectorAll(".pack-btn").forEach(function(b){b.disabled=true;});
+    $("buyOneLifeBtn").disabled=true;$("buyFullLivesBtn").disabled=true;
+    btn.textContent="Processing…";
+    beep(880,0.1,"triangle");haptic("light");
+    if(StoreKit.isNative()){
+      /* Real purchase through Apple In-App Purchase (StoreKit). */
+      StoreKit.purchase(pack.productId).then(function(){
+        shopProcessing=false;grantPack(pack,false);
+      }).catch(function(err){
+        shopProcessing=false;updateShopUI();haptic("error");
+        toast(err&&/cancel/i.test(err.message||"")
+          ?"Purchase cancelled — no charge was made."
+          :"Purchase didn't go through — no charge was made.");
+      });
+    }else{
+      setTimeout(function(){ /* web demo checkout — no real payment */
+        shopProcessing=false;grantPack(pack,true);
+      },900);
+    }
+  });
+});
+$("lifePlusBtn").addEventListener("click",function(){if(!spinning)openShop();});
+$("shopCloseBtn").addEventListener("click",closeShop);
+$("failRetryBtn").addEventListener("click",function(){
+  $("failOverlay").classList.remove("open");
+  tryStartLevel(level);
+});
+$("failShopBtn").addEventListener("click",function(){
+  if(wallet.lives<=0)pendingLevel=level;
+  openShop();
+});
+
+/* free-life regeneration ticker */
+setInterval(function(){
+  var before=wallet.lives;
+  applyRegen();
+  if(wallet.lives!==before){
+    saveWallet();renderHUD();
+    toast("♥ A free life regenerated! ("+wallet.lives+"/"+MAX_LIVES+")");
+    if($("failOverlay").classList.contains("open"))updateFailUI();
+    if(pendingLevel!==null&&wallet.lives>0&&
+       !$("shopOverlay").classList.contains("open")&&
+       !$("failOverlay").classList.contains("open"))
+      maybeStartPending();
+  }
+  renderLives();
+  if($("shopOverlay").classList.contains("open")&&!shopProcessing)updateShopUI();
+  if($("failOverlay").classList.contains("open")&&wallet.lives<MAX_LIVES)updateFailUI();
+},1000);
+
+/* ---------- level selector ---------- */
+function renderLevels(){
+  var count=Math.max(30,wallet.unlocked+9);
+  $("levelsSub").textContent="Unlocked up to Level "+wallet.unlocked+
+    " · ★ "+totalLevelStars()+" earned · tap a level to play";
+  var grid=$("levelGrid");grid.innerHTML="";
+  for(var lv=1;lv<=count;lv++){
+    (function(lv){
+      var locked=lv>wallet.unlocked;
+      var btn=document.createElement("button");
+      btn.className="level-cell"+(locked?" locked":"")+(lv===level&&!locked?" current":"");
+      btn.disabled=locked;
+      if(locked){
+        btn.innerHTML='<span class="lv-num">🔒</span><span class="lv-stars">LV '+lv+'</span>';
+        btn.setAttribute("aria-label","Level "+lv+" locked — clear Level "+(lv-1)+" to unlock");
+      }else{
+        btn.innerHTML='<span class="lv-num">'+lv+'</span><span class="lv-stars">'+
+          starsHTML(wallet.levelStars[lv]||0)+'</span>';
+        btn.setAttribute("aria-label","Play Level "+lv+
+          (wallet.levelBest[lv]?", best score "+wallet.levelBest[lv]:""));
+        btn.addEventListener("click",function(){selectLevel(lv);});
+      }
+      grid.appendChild(btn);
+    })(lv);
+  }
+}
+function openLevels(){
+  if(spinning)return;
+  paused=true;
+  renderLevels();
+  $("levelsOverlay").classList.add("open");
+  var cur=$("levelGrid").querySelector(".level-cell.current");
+  if(cur)cur.scrollIntoView({block:"center"});
+}
+function closeLevels(){
+  $("levelsOverlay").classList.remove("open");
+  paused=gameOver||awaitingStart||anyOverlayOpen()||(pendingLevel!==null&&wallet.lives<=0);
+}
+function selectLevel(lv){
+  if(lv>wallet.unlocked)return;
+  $("levelsOverlay").classList.remove("open");
+  $("winOverlay").classList.remove("open");
+  $("failOverlay").classList.remove("open");
+  $("continueOverlay").classList.remove("open");
+  if(lv===level&&!gameOver){ /* already on this board — just resume it */
+    awaitingStart=false;paused=false;
+    toast("Level "+lv+" — good luck!");
+    return;
+  }
+  awaitingStart=false;
+  if(tryStartLevel(lv))toast("Level "+lv+" — clear all 24 pairs!");
+}
+$("levelsBtn").addEventListener("click",openLevels);
+$("levelsCloseBtn").addEventListener("click",closeLevels);
+$("winLevelsBtn").addEventListener("click",openLevels);
+$("failLevelsBtn").addEventListener("click",openLevels);
+$("continueLevelsBtn").addEventListener("click",openLevels);
+$("continueBtn").addEventListener("click",function(){
+  applyRegen();saveWallet();renderHUD();
+  if(wallet.lives<=0){
+    pendingLevel=level;
+    openShop();
+    toast("Out of lives! Recharge to keep playing ♥");
+    return;
+  }
+  awaitingStart=false;
+  $("continueOverlay").classList.remove("open");
+  paused=false;
+  toast("Level "+level+" — clear all 24 pairs!");
+});
+
+/* save progress when leaving the page; auto-pause the timer in background */
+var autoPaused=false;
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    saveWallet();stopMusic();
+    if(!gameOver&&!awaitingStart&&!anyOverlayOpen()&&pendingLevel===null){
+      paused=true;autoPaused=true;
+    }
+  }else{
+    syncMusic();
+    if(autoPaused){autoPaused=false;paused=false;toast("Welcome back — timer resumed ⏱");}
+  }
+});
+window.addEventListener("pagehide",saveWallet);
+/* block pinch-zoom gestures inside the game (iOS Safari / WKWebView) */
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+
+/* ---------- bonus game ---------- */
+var bulbsEl=$("bulbs");
+for(var bi=0;bi<11;bi++){var bd=document.createElement("div");bd.className="bulb";bulbsEl.appendChild(bd);}
+
+function setReel(idx,sym){
+  var reel=$("reel"+idx);
+  reel.querySelector(".sym").textContent=sym.g;
+  reel.querySelector(".sym").style.color=sym.c;
+  reel.querySelector(".sym-label").textContent=sym.label;
+}
+function openSlot(fromWin){
+  slotFromWin=!!fromWin;paused=true;
+  $("winOverlay").classList.remove("open");
+  $("slotOverlay").classList.add("open");
+  $("prizeLine").innerHTML="";
+  updateSpinBtn();
+}
+function closeSlot(){
+  if(spinning)return;
+  $("slotOverlay").classList.remove("open");
+  if(slotFromWin){slotFromWin=false;tryStartLevel(level+1);}
+  else paused=false;
+}
+function updateSpinBtn(){
+  var btn=$("spinBtn");
+  if(spinning){btn.disabled=true;btn.textContent="PLAYING…";return;}
+  btn.disabled=false;
+  if(!spinClaimed){btn.textContent=slotFromWin?"CLAIM & NEXT LEVEL →":"CLAIM REWARD";return;}
+  btn.textContent=(freeSpin||energy>=100)?"✨ FREE BONUS PLAY":"PLAY BONUS · 50 COINS";
+  $("slotCloseBtn").textContent=slotFromWin?"Skip to Next Level →":"Close";
+}
+$("slotBtn").addEventListener("click",function(){if(!spinning)openSlot(false);});
+$("slotCloseBtn").addEventListener("click",closeSlot);
+$("winSlotBtn").addEventListener("click",function(){openSlot(true);});
+$("winNextBtn").addEventListener("click",function(){
+  $("winOverlay").classList.remove("open");tryStartLevel(level+1);
+});
+
+function rollOutcome(){
+  var r=Math.random()*100, S=SLOT_SYMBOLS;
+  if(r<4)  return {syms:[S[0],S[0],S[0]],apply:function(){wallet.coins+=777;},msg:'🎉 <span class="gold">MEGA BONUS! +777 coins!</span>',mega:true};
+  if(r<12) return {syms:[S[1],S[1],S[1]],apply:function(){wallet.stars+=5;},msg:'⭐ <span class="gold">+5 stars!</span>'};
+  if(r<24) return {syms:[S[3],S[3],S[3]],apply:function(){wallet.hints+=2;},msg:'💡 <span class="gold">+2 hints!</span>'};
+  if(r<36) return {syms:[S[4],S[4],S[4]],apply:function(){wallet.shuffles+=1;wallet.coins+=30;},msg:'⇄ <span class="gold">+1 shuffle &amp; 30 coins!</span>'};
+  if(r<50) return {syms:[S[2],S[2],S[2]],apply:function(){wallet.coins+=200;},msg:'🀄 <span class="gold">Dragon bonus +200 coins!</span>'};
+  if(r<70) return {syms:[S[5],S[5],S[5]],apply:function(){wallet.coins+=100;},msg:'🪙 <span class="gold">+100 coins!</span>'};
+  var other=S[Math.floor(Math.random()*5)]; /* any non-coin symbol */
+  var syms=shuffleArr([S[5],S[5],other]);
+  return {syms:syms,apply:function(){wallet.coins+=50;},msg:'🪙 <span class="gold">Pair of coins +50!</span>'};
+}
+
+$("spinBtn").addEventListener("click",function(){
+  if(spinning)return;
+  if(!spinClaimed){ /* claim */
+    spinClaimed=true;
+    if(slotFromWin){closeSlot();}
+    else{$("prizeLine").innerHTML="";updateSpinBtn();}
+    renderHUD();return;
+  }
+  if(freeSpin||energy>=100){freeSpin=false;energy=0;}
+  else if(wallet.coins>=50){wallet.coins-=50;}
+  else{toast("You need 50 coins — or fill the energy bar for a free bonus play!");return;}
+  saveWallet();renderHUD();
+  spinning=true;updateSpinBtn();
+  $("prizeLine").innerHTML="";
+  var outcome=rollOutcome();
+  var reels=[$("reel0"),$("reel1"),$("reel2")];
+  reels.forEach(function(r){r.classList.add("spinning");r.classList.remove("landed");});
+  var tick=setInterval(function(){
+    reels.forEach(function(r,idx){
+      if(r.classList.contains("spinning"))
+        setReel(idx,SLOT_SYMBOLS[Math.floor(Math.random()*SLOT_SYMBOLS.length)]);
+    });
+    beep(1200,0.03,"square",0,0.03);
+  },80);
+  [900,1500,2100].forEach(function(delay,idx){
+    setTimeout(function(){
+      reels[idx].classList.remove("spinning");
+      setReel(idx,outcome.syms[idx]);
+      reels[idx].classList.add("landed");
+      beep(740+idx*160,0.12,"triangle");haptic("light");
+      if(idx===2){
+        clearInterval(tick);
+        setTimeout(function(){
+          spinning=false;spinClaimed=false;
+          outcome.apply();saveWallet();renderHUD();
+          $("prizeLine").innerHTML=outcome.msg;
+          if(outcome.mega){confetti(110);sndWin();haptic("success");}
+          else{sndCoin();haptic("medium");confetti(36);}
+          updateSpinBtn();
+        },260);
+      }
+    },delay);
+  });
+});
+
+/* ---------- gift shop ---------- */
+var giftTab="store";
+var GIFT_CATALOG=[
+  {id:"life",icon:"♥",name:"Extra Life",kind:"token",price:100,cur:"coins",
+   desc:"Stored in My Gifts. Use anytime for +1 life."},
+  {id:"refill",icon:"💖",name:"Full Lives Refill",kind:"token",price:400,cur:"coins",
+   desc:"Stored token. Use to refill all 5 lives at once."},
+  {id:"hintpack",icon:"💡",name:"Hint Pack ×3",kind:"instant",price:80,cur:"coins",
+   desc:"Adds 3 hints to your tools right away."},
+  {id:"shufflepack",icon:"⇄",name:"Shuffle Pack ×2",kind:"instant",price:70,cur:"coins",
+   desc:"Adds 2 shuffles to your tools right away."},
+  {id:"time",icon:"⏱",name:"+60 Seconds",kind:"token",price:120,cur:"coins",
+   desc:"Stored. Use during a level to add 1 extra minute."},
+  {id:"energy",icon:"⚡",name:"Bonus Energy Fill",kind:"token",price:90,cur:"coins",
+   desc:"Stored. Use to fill the bonus bar for a free bonus play."},
+  {id:"mystery",icon:"🎁",name:"Mystery Gift Box",kind:"mystery",price:150,cur:"coins",
+   desc:"A surprise reward — coins, stars, tools or a life!"},
+  {id:"theme-crimson",icon:"🏮",name:"Crimson Night Theme",kind:"theme",themeId:"crimson",price:300,cur:"coins",
+   desc:"Red lantern table with rose-tinted tiles."},
+  {id:"theme-midnight",icon:"🌙",name:"Midnight Blue Theme",kind:"theme",themeId:"midnight",price:250,cur:"coins",
+   desc:"Deep blue night table with icy tiles."},
+  {id:"theme-sakura",icon:"🌸",name:"Sakura Pink Theme",kind:"theme",themeId:"sakura",price:4,cur:"stars",
+   desc:"Cherry-blossom table with pink tiles."},
+  {id:"theme-royal",icon:"👑",name:"Royal Gold Theme",kind:"theme",themeId:"royal",price:6,cur:"stars",
+   desc:"Regal purple table with golden tiles."}
+];
+var THEME_INFO={
+  jade:{icon:"🀄",name:"Classic Jade Theme",desc:"The original green mahjong table."},
+  crimson:{icon:"🏮",name:"Crimson Night Theme",desc:"Red lantern table with rose-tinted tiles."},
+  midnight:{icon:"🌙",name:"Midnight Blue Theme",desc:"Deep blue night table with icy tiles."},
+  sakura:{icon:"🌸",name:"Sakura Pink Theme",desc:"Cherry-blossom table with pink tiles."},
+  royal:{icon:"👑",name:"Royal Gold Theme",desc:"Regal purple table with golden tiles."}
+};
+var TOKEN_INFO={
+  life:{icon:"♥",name:"Extra Life",desc:"Use for +1 life.",useLabel:"Use +1 ♥"},
+  refill:{icon:"💖",name:"Full Lives Refill",desc:"Use to refill all 5 lives.",useLabel:"Use Refill"},
+  time:{icon:"⏱",name:"+60 Seconds",desc:"Use during a level to add 1 minute.",useLabel:"Use +60s"},
+  energy:{icon:"⚡",name:"Bonus Energy Fill",desc:"Use to fill the bonus bar for a free bonus play.",useLabel:"Use ⚡"}
+};
+function priceLabel(item){
+  return item.cur==="stars"?"★ "+item.price+" stars":"🪙 "+item.price+" coins";
+}
+function openGift(){
+  if(spinning){toast("Wait for the bonus game to finish… ✨");return;}
+  paused=true;
+  $("giftEarn").classList.remove("highlight");
+  $("giftEarnText").textContent="Need more rewards? Earn them in game, or top up:";
+  $("giftResult").className="gift-result";
+  renderGiftShop();
+  $("giftOverlay").classList.add("open");
+}
+function closeGift(){
+  $("giftOverlay").classList.remove("open");
+  paused=gameOver||awaitingStart||anyOverlayOpen()||(pendingLevel!==null&&wallet.lives<=0);
+}
+function renderGiftShop(){
+  $("giftCoins").textContent=wallet.coins;
+  $("giftStars").textContent=wallet.stars;
+  $("giftTabStore").classList.toggle("active",giftTab==="store");
+  $("giftTabMine").classList.toggle("active",giftTab==="mine");
+  var tokens=giftTokenCount();
+  $("giftTabMine").textContent="🎒 My Gifts"+(tokens>0?" ("+tokens+")":"");
+  $("giftStoreView").style.display=giftTab==="store"?"":"none";
+  $("giftMineView").style.display=giftTab==="mine"?"":"none";
+  if(giftTab==="store")renderGiftGrid();else renderMyGifts();
+}
+function renderGiftGrid(){
+  var grid=$("giftGrid");grid.innerHTML="";
+  GIFT_CATALOG.forEach(function(item){
+    var card=document.createElement("div");card.className="gift-card";
+    var ownedBadge="";
+    if(item.kind==="token"&&(wallet.gifts[item.id]||0)>0)
+      ownedBadge='<span class="gift-owned">Owned ×'+wallet.gifts[item.id]+'</span>';
+    else if(item.kind==="theme"&&wallet.themesOwned.indexOf(item.themeId)>=0)
+      ownedBadge='<span class="gift-owned">'+(wallet.theme===item.themeId?"Equipped":"Owned")+'</span>';
+    else if(item.kind!=="theme"&&(wallet.giftOwned[item.id]||0)>0)
+      ownedBadge='<span class="gift-owned">Bought ×'+wallet.giftOwned[item.id]+'</span>';
+    var btnText,btnClass="gift-buy"+(item.cur==="stars"?" star-price":"");
+    if(item.kind==="theme"&&wallet.themesOwned.indexOf(item.themeId)>=0){
+      if(wallet.theme===item.themeId){btnText="✓ Equipped";btnClass+=" equipped";}
+      else btnText="Equip Theme";
+    }else btnText="Buy · "+priceLabel(item);
+    card.innerHTML=ownedBadge+
+      '<div class="gift-icon">'+item.icon+'</div>'+
+      '<div class="gift-name">'+item.name+'</div>'+
+      '<div class="gift-desc">'+item.desc+'</div>'+
+      '<button class="'+btnClass+'">'+btnText+'</button>';
+    card.querySelector(".gift-buy").addEventListener("click",function(){buyGift(item,card);});
+    grid.appendChild(card);
+  });
+}
+function renderMyGifts(){
+  var list=$("myGiftList");list.innerHTML="";
+  var anyToken=false;
+  Object.keys(TOKEN_INFO).forEach(function(id){
+    var n=wallet.gifts[id]||0;
+    if(n<=0)return;
+    anyToken=true;
+    var info=TOKEN_INFO[id];
+    var disabled=false,note="";
+    if((id==="life"||id==="refill")&&wallet.lives>=MAX_LIVES){disabled=true;note=" Lives are full.";}
+    if(id==="time"&&(gameOver||awaitingStart)){disabled=true;note=" Start a level first.";}
+    if(id==="energy"&&energy>=100&&freeSpin){disabled=true;note=" Bonus bar already full.";}
+    var row=document.createElement("div");row.className="mygift-row";
+    row.innerHTML='<div class="gift-icon">'+info.icon+'</div>'+
+      '<div class="mygift-info"><div class="mygift-name">'+info.name+' ×'+n+'</div>'+
+      '<div class="mygift-desc">'+info.desc+note+'</div></div>'+
+      '<button class="mygift-use"'+(disabled?" disabled":"")+'>'+info.useLabel+'</button>';
+    row.querySelector(".mygift-use").addEventListener("click",function(){useGift(id);});
+    list.appendChild(row);
+  });
+  if(!anyToken){
+    var empty=document.createElement("div");empty.className="gift-empty";
+    empty.textContent="No stored gifts yet — buy an Extra Life, +60 Seconds or Bonus Energy Fill in the Store and it will wait for you here.";
+    list.appendChild(empty);
+  }
+  wallet.themesOwned.forEach(function(themeId){
+    var info=THEME_INFO[themeId];if(!info)return;
+    var equipped=wallet.theme===themeId;
+    var row=document.createElement("div");row.className="mygift-row";
+    row.innerHTML='<div class="gift-icon">'+info.icon+'</div>'+
+      '<div class="mygift-info"><div class="mygift-name">'+info.name+'</div>'+
+      '<div class="mygift-desc">'+info.desc+'</div></div>'+
+      '<button class="mygift-use'+(equipped?" equipped":"")+'"'+(equipped?" disabled":"")+'>'+
+      (equipped?"✓ Equipped":"Equip")+'</button>';
+    row.querySelector(".mygift-use").addEventListener("click",function(){equipTheme(themeId);});
+    list.appendChild(row);
+  });
+  var totalBought=0;
+  for(var k in wallet.giftOwned)totalBought+=wallet.giftOwned[k]||0;
+  $("giftCollection").innerHTML=
+    "🎒 Collection: "+totalBought+" gift"+(totalBought===1?"":"s")+" bought · "+
+    wallet.themesOwned.length+" theme"+(wallet.themesOwned.length===1?"":"s")+" owned<br>"+
+    "💡 Hints ready: "+wallet.hints+" · ⇄ Shuffles ready: "+wallet.shuffles+
+    " · ♥ Lives: "+wallet.lives+"/"+MAX_LIVES;
+}
+function equipTheme(themeId){
+  wallet.theme=themeId;applyTheme();saveWallet();
+  sndSelect();toast(THEME_INFO[themeId].icon+" "+THEME_INFO[themeId].name+" equipped!");
+  renderGiftShop();
+}
+function openMysteryBox(){
+  var r=Math.random()*100;
+  if(r<25){wallet.coins+=300;return "🎉 Mystery Box: +300 coins!";}
+  if(r<45){wallet.stars+=2;return "⭐ Mystery Box: +2 stars!";}
+  if(r<65){wallet.hints+=2;wallet.shuffles+=1;return "💡 Mystery Box: +2 hints & 1 shuffle!";}
+  if(r<82){wallet.gifts.life=(wallet.gifts.life||0)+1;return "♥ Mystery Box: an Extra Life, stored in My Gifts!";}
+  wallet.gifts.time=(wallet.gifts.time||0)+1;
+  return "⏱ Mystery Box: +60 Seconds, stored in My Gifts!";
+}
+function buyGift(item,card){
+  if(item.kind==="theme"&&wallet.themesOwned.indexOf(item.themeId)>=0){
+    equipTheme(item.themeId);return;
+  }
+  var balance=item.cur==="stars"?wallet.stars:wallet.coins;
+  if(balance<item.price){
+    sndWrong();
+    if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");}
+    var earn=$("giftEarn");
+    earn.classList.add("highlight");
+    $("giftEarnText").textContent="Not enough "+item.cur+" for "+item.name+" ("+priceLabel(item)+
+      ") — you have "+balance+". Earn more in game, or top up:";
+    earn.scrollIntoView({block:"end"});
+    toast("Not enough "+item.cur+" — play the bonus game or recharge! ✨");
+    return;
+  }
+  if(item.cur==="stars")wallet.stars-=item.price;else wallet.coins-=item.price;
+  wallet.giftOwned[item.id]=(wallet.giftOwned[item.id]||0)+1;
+  var msg="";
+  if(item.kind==="token"){
+    wallet.gifts[item.id]=(wallet.gifts[item.id]||0)+1;
+    giftTab="mine";
+    msg=item.icon+" "+item.name+" added to My Gifts — tap Use when ready!";
+  }else if(item.id==="hintpack"){
+    wallet.hints+=3;msg="💡 +3 hints added to your tools!";
+  }else if(item.id==="shufflepack"){
+    wallet.shuffles+=2;msg="⇄ +2 shuffles added to your tools!";
+  }else if(item.kind==="mystery"){
+    msg=openMysteryBox();
+    var res=$("giftResult");res.textContent=msg;res.classList.add("show");
+  }else if(item.kind==="theme"){
+    wallet.themesOwned.push(item.themeId);
+    wallet.theme=item.themeId;applyTheme();
+    msg=item.icon+" "+item.name+" bought & equipped!";
+  }
+  saveWallet();renderHUD();
+  sndCoin();haptic("success");confetti(item.kind==="mystery"?70:30);
+  toast(msg);
+}
+function useGift(id){
+  if((wallet.gifts[id]||0)<=0)return;
+  if(id==="life"||id==="refill"){
+    if(wallet.lives>=MAX_LIVES){toast("Lives are already full ♥");return;}
+    wallet.gifts[id]--;
+    saveWallet();
+    addLives(id==="refill"?MAX_LIVES:1);
+    sndCoin();confetti(28);
+    toast("♥ Lives: "+wallet.lives+"/"+MAX_LIVES);
+    renderHUD();
+    if(pendingLevel!==null&&wallet.lives>0){
+      $("giftOverlay").classList.remove("open");
+      maybeStartPending();
+    }
+    return;
+  }
+  if(id==="time"){
+    if(gameOver||awaitingStart){toast("Start a level first, then use +60 Seconds ⏱");return;}
+    wallet.gifts[id]--;timeLimit+=60;
+    saveWallet();renderHUD();sndCoin();
+    toast("⏱ +60 seconds — time left "+fmtTime(Math.max(0,timeLimit-seconds))+"!");
+    return;
+  }
+  if(id==="energy"){
+    if(energy>=100&&freeSpin){toast("Bonus bar is already full — play it! ✨");return;}
+    wallet.gifts[id]--;energy=100;freeSpin=true;
+    saveWallet();renderHUD();sndCoin();
+    $("giftOverlay").classList.remove("open");
+    if(anyOverlayOpen()){
+      paused=true;
+      toast("⚡ Bonus energy full — free bonus play waiting!");
+    }else openSlot(false);
+  }
+}
+$("giftBtn").addEventListener("click",openGift);
+$("slotGiftBtn").addEventListener("click",openGift);
+$("giftCloseBtn").addEventListener("click",closeGift);
+$("giftTabStore").addEventListener("click",function(){giftTab="store";sndSelect();renderGiftShop();});
+$("giftTabMine").addEventListener("click",function(){giftTab="mine";sndSelect();renderGiftShop();});
+$("giftEarnSlotBtn").addEventListener("click",function(){
+  $("giftOverlay").classList.remove("open");
+  if(anyOverlayOpen()){
+    paused=true;
+    toast("Finish here first, then play the bonus game for more rewards ✨");
+  }else openSlot(false);
+});
+$("giftEarnRechargeBtn").addEventListener("click",function(){openShop();});
+
+/* ---------- share score (native share sheet, score text only) ---------- */
+function shareScore(){
+  haptic("light");
+  var text="🀄 Mahjong Connect — I'm on Level "+level+
+    " with "+wallet.coins+" coins, "+totalLevelStars()+" level stars"+
+    (score>0?" and a score of "+score:"")+"! Can you beat it?";
+  var done=function(){toast("Thanks for sharing! 🀄");};
+  var Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+  if(Share&&Share.share){
+    Share.share({title:"Mahjong Connect",text:text,dialogTitle:"Share your score"})
+      .then(done).catch(function(){});
+    return;
+  }
+  if(navigator.share){
+    navigator.share({title:"Mahjong Connect",text:text})
+      .then(done).catch(function(){}); /* user dismissed the sheet */
+    return;
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast("Score copied — paste it anywhere to share! ↗");
+    }).catch(function(){toast(text);});
+    return;
+  }
+  toast(text);
+}
+$("shareBtn").addEventListener("click",shareScore);
+$("winShareBtn").addEventListener("click",shareScore);
+$("settingsShareBtn").addEventListener("click",shareScore);
+$("restoreBtn").addEventListener("click",restorePurchases);
+$("shopRestoreBtn").addEventListener("click",restorePurchases);
+$("settingsRestoreBtn").addEventListener("click",restorePurchases);
+
+/* ---------- settings (sound / music / haptics) ---------- */
+function renderSettings(){
+  $("sfxToggle").setAttribute("aria-pressed",wallet.sound?"true":"false");
+  $("musicToggle").setAttribute("aria-pressed",wallet.music?"true":"false");
+  $("hapticsToggle").setAttribute("aria-pressed",wallet.haptics?"true":"false");
+}
+function openSettings(){
+  paused=true;renderSettings();
+  $("settingsOverlay").classList.add("open");
+}
+function closeSettings(){
+  $("settingsOverlay").classList.remove("open");
+  paused=gameOver||awaitingStart||anyOverlayOpen()||(pendingLevel!==null&&wallet.lives<=0);
+}
+$("settingsBtn").addEventListener("click",function(){haptic("light");openSettings();});
+$("privacyBtn").addEventListener("click",function(){
+  haptic("light");openSettings();
+  setTimeout(function(){$("privacyBox").scrollIntoView({block:"center"});},60);
+});
+$("settingsCloseBtn").addEventListener("click",closeSettings);
+$("sfxToggle").addEventListener("click",function(){
+  wallet.sound=!wallet.sound;saveWallet();renderHUD();renderSettings();
+  if(wallet.sound)sndSelect();
+});
+$("musicToggle").addEventListener("click",function(){
+  wallet.music=!wallet.music;saveWallet();renderSettings();syncMusic();
+  haptic("light");
+  toast(wallet.music?"🎵 Music on":"🎵 Music off");
+});
+$("hapticsToggle").addEventListener("click",function(){
+  wallet.haptics=!wallet.haptics;saveWallet();renderSettings();
+  if(wallet.haptics)haptic("medium");
+  toast(wallet.haptics?"📳 Haptics on":"📳 Haptics off");
+});
+
+/* ---------- offline awareness (game itself needs no network) ---------- */
+function renderOffline(){
+  $("offlineBanner").classList.toggle("show",!navigator.onLine);
+}
+window.addEventListener("online",function(){renderOffline();toast("Back online 🌐");});
+window.addEventListener("offline",function(){
+  renderOffline();
+  toast("📴 Offline — keep playing, progress saves on this device.");
+});
+
+/* ---------- boot ---------- */
+applyTheme();
+applyRegen();saveWallet();
+renderSettings();renderOffline();
+var hasProgress=wallet.unlocked>1||wallet.lastLevel>1||
+  Object.keys(wallet.levelStars).length>0;
+var startLevel=Math.min(wallet.lastLevel,wallet.unlocked);
+newLevel(startLevel);
+if(hasProgress){
+  awaitingStart=true;paused=true;
+  $("continueHearts").innerHTML=heartsHTML();
+  $("continueLevel").textContent=startLevel;
+  $("continueCoins").textContent=wallet.coins;
+  $("continueStars").textContent=totalLevelStars();
+  $("continueBtn").textContent="▶ Continue Level "+startLevel;
+  $("continueOverlay").classList.add("open");
+}else if(wallet.lives<=0){
+  pendingLevel=startLevel;
+  openShop();
+}else{
+  setTimeout(function(){toast("Match tiles to charge the bonus game! ✨");},500);
+}
+})();
+</script>
+</body>
+</html>
