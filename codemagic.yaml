@@ -24,7 +24,6 @@ workflows:
       - name: Set up code signing (automatic, via App Store Connect API)
         script: |
           keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
           keychain add-certificates
           ls -la ~/Library/MobileDevice/Provisioning\ Profiles/ || ls -la ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/ || echo NO_PROFILES_DIR
           xcode-project use-profiles --project "ios/App/App.xcodeproj" --archive-method app-store
