@@ -8,6 +8,9 @@ workflows:
     environment:
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.cahealths.mahjongconnect
       vars:
         BUNDLE_ID: "com.cahealths.mahjongconnect"
         APP_NAME: "Mahjong Connect"
