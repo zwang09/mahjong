@@ -55,7 +55,10 @@ workflows:
       - name: Increment build number
         script: |
           cd ios/App
-          agvtool new-version -all $(($(app-store-connect get-latest-app-store-build-number "$BUNDLE_ID" 2>/dev/null || echo 0) + 1)) || true
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$BUNDLE_ID" 2>/dev/null || echo 0)
+          echo "Latest App Store build number: $LATEST"
+          agvtool new-version -all $(date +%Y%m%d%H%M)
+          agvtool what-version
       - name: Build IPA
         script: |
           xcode-project build-ipa \
